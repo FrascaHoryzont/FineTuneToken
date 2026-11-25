@@ -69,6 +69,20 @@ is reported separately. Confirm this reading in `docs/SFT_SPEC.md`.
   checkpoint hash, GPU-hours, result, decision, **including failed pilots**.
 - Use `rg` for search. Reuse existing helpers. No new dependencies without a concrete need.
 
+## Project agents
+
+Defined in `.claude/agents/`; invoke them by name with the Agent tool.
+
+| Agent | Use for |
+| --- | --- |
+| `sft-implementer` | the `sft/` package, `train_sft.py`, `chat.py`, `plot_sft_curves.py` — brief steps 3–5 |
+| `sft-test-writer` | `tests/test_sft_*.py` — the eight CPU checks in brief §4 |
+| `sft-data-validator` | the §3.1 data contract, `scripts/validate_sft_data.py`, `data/sample_sft.jsonl` — brief step 2 |
+| `track-e-reviewer` | read-only audit against `AGENTS.md` / `PROTOCOL.md` / `TRACKS.md` §E, before any GPU spend or hand-off |
+
+They do not commit or push; git stays with the main session. Each one restates the hard
+constraints, so update the agent files too whenever a constraint here changes.
+
 ## Do not
 
 - Do not train the real model locally (see hardware below).
