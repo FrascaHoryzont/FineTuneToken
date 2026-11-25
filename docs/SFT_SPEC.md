@@ -206,6 +206,25 @@ Accumulate the CE **sum** and the supervised **count** across all
 would upweight examples with few response tokens, and a per-sequence mean would
 upweight short responses.
 
+**How that works with gradient accumulation.** You cannot divide by the total
+supervised count after the fact, because each microbatch's `backward()` has
+already run. But the loss masks are known *before* any forward pass, so the
+total is computed first:
+
+```python
+microbatches = [collate(group) for group in groups]
+total = supervised_total(microbatches)          # sft/collate.py
+for microbatch in microbatches:
+    chunk_sum, _ = masked_loss_sum(model, microbatch)
+    (chunk_sum / total).backward()
+```
+
+The accumulated gradient is then exactly the gradient of the token-level mean
+over the update. `tests/test_sft_collate.py::AccumulationTests` checks this two
+ways: accumulated gradients match the full-batch gradients to within 1e-5 of the
+gradient scale, and dividing each microbatch by its *own* count gives a
+measurably different objective when the counts differ.
+
 **Do not route the SFT loss through `model(x, y)` with `ignore_index=-100`.**
 Measured on a tiny CPU model with half the labels masked:
 
@@ -385,6 +404,29 @@ reported for every flagged pair.
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-Runs the 29 upstream CPU tests plus `tests/test_sft_*.py`. The eight SFT checks
-(`docs/SFT_TASK_BRIEF.md` §4) land in step 3; they must all pass before any GPU
-run.
+**65 tests, all passing in about 1.1 s on CPU**: the 29 upstream tests plus 36
+SFT tests. Checks 1–7 of `docs/SFT_TASK_BRIEF.md` §4 are covered; check 8 (the
+tiny-model overfit smoke test) arrives with `train_sft.py` in step 4.
+
+| Brief §4 check | Where |
+|---|---|
+| 1 mask and shift | `test_sft_template.py`: `test_shift_is_next_token_everywhere`, `test_response_mask_matches_hand_written_indices`, `test_supervised_labels_decode_to_the_assistant_turns_only`, `test_no_marker_bos_or_user_token_is_supervised`, `test_end_of_turn_is_supervised_in_response_mode`, `test_assistant_start_is_never_supervised` |
+| 2 loss modes | `test_all_mode_supervises_every_target`, `test_response_is_a_strict_subset_of_all` |
+| 3 padding | `test_sft_collate.py`: `test_padding_positions_have_no_attention_and_no_loss`, `test_all_mode_does_not_supervise_the_first_pad_target`, `test_supervised_count_is_padding_invariant`, `test_padding_does_not_change_the_loss`, `test_pad_id_choice_does_not_change_the_loss` |
+| 4 loss equivalence | `test_masked_loss_matches_manual_cross_entropy` (δ ≤ 1e-6), `test_loss_is_a_token_mean_not_a_sequence_mean`, `test_chunking_does_not_change_the_loss` |
+| 5 template round trip | `test_documented_ids_and_roles`, `test_round_trip_decodes_to_rendered_text`, `test_round_trip_survives_non_ascii_digits_and_newlines`, `test_turn_by_turn_encoding_keeps_boundaries_exact` |
+| 6 multi-turn | `test_every_assistant_turn_is_supervised`, `test_system_message_is_folded_and_not_supervised` |
+| 7 over-length | `test_over_length_conversation_raises_and_does_not_truncate`, `test_exactly_at_the_limit_is_accepted` |
+
+Beyond the brief, because `docs/CODE_GUIDE.md` asks for them:
+
+- **Accumulation equivalence** — full batch versus split-and-accumulated
+  gradients (see §4).
+- **Causality** — altering the last three input tokens leaves every earlier
+  hidden state bit-identical, which is *why* trailing pads are harmless.
+- **Batching is independent of `--loss-mode`** — the two arms get identical
+  batches, which is what makes `tokens_processed` equal by construction.
+
+Expected ids, roles and supervised index lists are written into the tests as
+literals, not derived by calling the code under test, so they can be checked by
+eye against §2.

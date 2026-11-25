@@ -8,6 +8,17 @@ See `docs/SFT_SPEC.md`.
 """
 from __future__ import annotations
 
+from sft.collate import (
+    Batch,
+    Example,
+    LOSS_MODES,
+    bucket_batches,
+    build_example,
+    collate,
+    examples_from_records,
+    masked_loss,
+    masked_loss_sum,
+)
 from sft.template import (
     ASSISTANT_END_ID,
     ASSISTANT_START_ID,
@@ -26,6 +37,15 @@ from sft.template import (
 
 __all__ = [
     "ASSISTANT_END_ID",
+    "Batch",
+    "Example",
+    "LOSS_MODES",
+    "bucket_batches",
+    "build_example",
+    "collate",
+    "examples_from_records",
+    "masked_loss",
+    "masked_loss_sum",
     "ASSISTANT_START_ID",
     "BOS_ID",
     "ConversationTooLongError",
