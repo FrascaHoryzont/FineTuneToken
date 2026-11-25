@@ -207,19 +207,40 @@ def bucket_batches(
     seed: int | None = None,
     drop_last: bool = False,
 ) -> list[list[Example]]:
-    """Group examples of similar length, then shuffle the batch order.
+    """Group examples of similar length, then shuffle the batch order."""
+    grouped = bucket_indices(
+        [len(example) for example in examples],
+        [str(example.conversation_id) for example in examples],
+        micro_batch_size, seed=seed, drop_last=drop_last,
+    )
+    return [[examples[index] for index in batch] for batch in grouped]
 
-    Batching depends only on rendered lengths and `seed`, never on `loss_mode`,
-    so the response-only and all-token arms see identical batches -- which is
-    what makes `tokens_processed` equal between them by construction.
+
+def bucket_indices(
+    lengths: Sequence[int],
+    keys: Sequence[str],
+    micro_batch_size: int,
+    *,
+    seed: int | None = None,
+    drop_last: bool = False,
+) -> list[list[int]]:
+    """Batch *indices* by length, so a planner needs no materialized examples.
+
+    Depends only on `lengths`, `keys` and `seed` -- never on `loss_mode` -- so
+    the response-only and all-token arms see identical batches, which is what
+    makes `tokens_processed` equal between them by construction.
+
+    `keys` breaks ties so equal-length items order deterministically whatever
+    the input order.
     """
     if micro_batch_size < 1:
         raise ValueError("micro_batch_size must be positive")
-    # Length first, then conversation id, so equal-length examples order
-    # deterministically regardless of input order.
-    ordered = sorted(examples, key=lambda e: (len(e), str(e.conversation_id)))
-    batches = [list(ordered[start:start + micro_batch_size])
-               for start in range(0, len(ordered), micro_batch_size)]
+    if len(lengths) != len(keys):
+        raise ValueError("lengths and keys must have equal length")
+    # Length first, then key, so equal-length items order deterministically.
+    order = sorted(range(len(lengths)), key=lambda i: (lengths[i], keys[i]))
+    batches = [order[start:start + micro_batch_size]
+               for start in range(0, len(order), micro_batch_size)]
     if drop_last and batches and len(batches[-1]) < micro_batch_size:
         batches.pop()
     if seed is not None:

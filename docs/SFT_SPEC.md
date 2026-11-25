@@ -380,6 +380,38 @@ shingles at 0.8 — the first configuration tried — missed it. Frasca can rais
 the threshold if the real corpus produces false positives; the exact score is
 reported for every flagged pair.
 
+### 8.8 Fresh AdamW, no weight decay on 1-D parameters
+`docs/SFT_TASK_BRIEF.md` §3.4 specifies AdamW, so `train_sft.py` does not reuse
+the pretraining `MuonAdamW`. Decay applies to matrices and embeddings
+(`ndim >= 2`); RMSNorm gains and the per-head sink logits are excluded, the usual
+convention. Default `--weight-decay 0.0`.
+
+### 8.9 SFT checkpoints store `schedule.tokens_per_step = 0`
+`scripts/evaluate_loss.py:67` reads that field and reports
+`step x tokens_per_step` as `training_tokens`. The product is meaningless for
+variable-length padded batches, so it is set to an obviously non-physical 0
+rather than a plausible wrong number. Authoritative counters live in the
+checkpoint's `sft` block and in `run_meta.json`. `docs/SETUP.md` §7 gives the
+same instruction. **When reading an `evaluate_loss.py` report for an SFT
+checkpoint, ignore `training_tokens`.**
+
+### 8.10 The trailing partial update is dropped
+Every optimizer update has exactly `--grad-accum` microbatches, so a leftover
+tail shorter than that is not trained on and its tokens are never counted as
+consumed. The alternative — a short final update — would change the effective
+batch size for one step.
+
+### 8.11 Over-long conversations stop the trainer
+`train_sft.py` exits with the offending file, line and id, and points at
+`scripts/validate_sft_data.py`. `--skip-over-length` records the skipped ids in
+`run_meta.json` instead. Nothing is truncated either way.
+
+### 8.12 The LR schedule is exact, not estimated
+Lengths and masks are known before training, so the token budget resolves to an
+exact update count and warmup/decay are computed against it. A budget that
+stops mid-epoch is honoured at the next completed update, and the overshoot is
+recorded as `run_meta.json: budget_overshoot`.
+
 ## 9. Open questions
 
 1. **Untrained role-token rows.** Ids 32760–32767 were never inputs or targets
@@ -404,9 +436,8 @@ reported for every flagged pair.
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-**65 tests, all passing in about 1.1 s on CPU**: the 29 upstream tests plus 36
-SFT tests. Checks 1–7 of `docs/SFT_TASK_BRIEF.md` §4 are covered; check 8 (the
-tiny-model overfit smoke test) arrives with `train_sft.py` in step 4.
+**78 tests, all passing on CPU in about 25 s**: the 29 upstream tests plus 49
+SFT tests. Checks 1–8 of `docs/SFT_TASK_BRIEF.md` §4 are covered.
 
 | Brief §4 check | Where |
 |---|---|
@@ -417,6 +448,7 @@ tiny-model overfit smoke test) arrives with `train_sft.py` in step 4.
 | 5 template round trip | `test_documented_ids_and_roles`, `test_round_trip_decodes_to_rendered_text`, `test_round_trip_survives_non_ascii_digits_and_newlines`, `test_turn_by_turn_encoding_keeps_boundaries_exact` |
 | 6 multi-turn | `test_every_assistant_turn_is_supervised`, `test_system_message_is_folded_and_not_supervised` |
 | 7 over-length | `test_over_length_conversation_raises_and_does_not_truncate`, `test_exactly_at_the_limit_is_accepted` |
+| 8 overfit smoke test | `test_sft_train.py`: `test_loss_drops_clearly` and the rest of `TrainerSmokeTests` / `TrainerGuardTests` (the `chat.py` half arrives in step 5) |
 
 Beyond the brief, because `docs/CODE_GUIDE.md` asks for them:
 
