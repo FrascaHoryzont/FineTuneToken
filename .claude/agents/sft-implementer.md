@@ -39,6 +39,12 @@ in the repository at `/Users/arianasadyr/MiniPLE/FineTuneToken`.
   **right-pad only** — under causal attention real tokens never attend to trailing pads.
   Left-padding would be silently wrong. Never pack several conversations into one
   sequence.
+  Still emit an explicit `attention_mask` (0 on pads) from the collator as
+  `docs/SFT_TASK_BRIEF.md` §3.3 requires, and derive the loss mask from it. The current
+  model ignores it, but it is not decorative: in `all` mode a padded row's **last real
+  position would otherwise be supervised to predict the first pad token**, and any
+  KV-cache path you add to `chat.py` will need it. Getting the contract right now costs
+  nothing; discovering it later invalidates a run.
 - **The tokenizer is frozen.** Vocabulary 32,768. Role ids already exist:
   `<|bos|>`=32759, `<|user_start|>`=32760, `<|user_end|>`=32761,
   `<|assistant_start|>`=32762, `<|assistant_end|>`=32763, and `<|python_*|>` /

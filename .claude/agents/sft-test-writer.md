@@ -35,11 +35,15 @@ formula is weak evidence."* Honor that:
 - **Assert the shift direction, not just the mask.** For every supervised position `t`,
   `labels[t] == input_ids[t + 1]` in the unshifted rendering. An off-by-one here is the
   defect most likely to survive into a GPU run.
-- **Prove padding is inert, don't assume it.** Run the tiny model twice on the same
-  conversation, once alone and once right-padded to a longer length in a batch with a
-  second example, and assert the masked loss is identical to tight tolerance. That
-  simultaneously tests the loss mask and the claim that right-padding is safe under
-  causal attention.
+- **Prove padding is inert, don't assume it — in both loss modes.** Run the tiny model
+  twice on the same conversation, once alone and once right-padded to a longer length in
+  a batch with a second example, and assert the masked loss is identical to tight
+  tolerance. Do this for **`response` and `all`**, and additionally assert that the
+  supervised-target *count* is the same padded and unpadded. The equal-loss assertion
+  alone is not discriminating in `response` mode: the last supervised target is
+  `<|assistant_end|>`, far from the pads, so the loss matches whether or not pads are
+  excluded. The failure this must catch is a padded row's last real position being
+  supervised to predict the first pad token in `all` mode.
 - **Test the loss against an independent computation.** Compute full-softmax CE directly
   from the logits with `F.cross_entropy(..., reduction="sum")` over the supervised
   targets, divide by the supervised count, and compare to the pipeline's loss within
