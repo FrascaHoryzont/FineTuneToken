@@ -412,6 +412,24 @@ exact update count and warmup/decay are computed against it. A budget that
 stops mid-epoch is honoured at the next completed update, and the overshoot is
 recorded as `run_meta.json: budget_overshoot`.
 
+### 8.13 `chat.py` recomputes the prefix instead of using a KV cache
+`inference.KVGenerator` requires CUDA and the pinned FlashAttention build
+(`inference.py:22`), and its cached path goes through
+`attention_sinks.cached_attention_with_sink`, which raises without it. `model.py`
+is not ours to change, so `chat.py` runs its own portable decode loop through the
+SDPA path: O(T²) rather than O(T), amortized by batching. Prompts are
+length-bucketed and right-padded, each row writing at its own cursor — left
+padding would be unsafe for the same reason it is in training.
+
+A faster path would mean adding a portable cached-attention branch to `model.py`,
+which needs approval before anyone attempts it.
+
+### 8.14 Generation stops at `<|assistant_end|>` **or** `<|bos|>`
+`<|bos|>` is the pretraining document delimiter, so a base model that never
+learned the chat template typically emits it to end a "document". Honouring both
+keeps decoding literally identical between base and tuned models rather than
+special-casing either. The stop token is excluded from the response text.
+
 ## 9. Open questions
 
 1. **Untrained role-token rows.** Ids 32760–32767 were never inputs or targets
@@ -436,7 +454,7 @@ recorded as `run_meta.json: budget_overshoot`.
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-**78 tests, all passing on CPU in about 25 s**: the 29 upstream tests plus 49
+**95 tests, all passing on CPU in about 40 s**: the 29 upstream tests plus 66
 SFT tests. Checks 1–8 of `docs/SFT_TASK_BRIEF.md` §4 are covered.
 
 | Brief §4 check | Where |
@@ -448,7 +466,7 @@ SFT tests. Checks 1–8 of `docs/SFT_TASK_BRIEF.md` §4 are covered.
 | 5 template round trip | `test_documented_ids_and_roles`, `test_round_trip_decodes_to_rendered_text`, `test_round_trip_survives_non_ascii_digits_and_newlines`, `test_turn_by_turn_encoding_keeps_boundaries_exact` |
 | 6 multi-turn | `test_every_assistant_turn_is_supervised`, `test_system_message_is_folded_and_not_supervised` |
 | 7 over-length | `test_over_length_conversation_raises_and_does_not_truncate`, `test_exactly_at_the_limit_is_accepted` |
-| 8 overfit smoke test | `test_sft_train.py`: `test_loss_drops_clearly` and the rest of `TrainerSmokeTests` / `TrainerGuardTests` (the `chat.py` half arrives in step 5) |
+| 8 overfit smoke test | `test_sft_train.py`: `test_loss_drops_clearly` and the rest of `TrainerSmokeTests` / `TrainerGuardTests`; `test_sft_chat.py::TrainThenChatTests` closes the loop — train to overfit, then `chat.py` returns the memorized answer and stops on its own |
 
 Beyond the brief, because `docs/CODE_GUIDE.md` asks for them:
 
@@ -458,6 +476,12 @@ Beyond the brief, because `docs/CODE_GUIDE.md` asks for them:
   hidden state bit-identical, which is *why* trailing pads are harmless.
 - **Batching is independent of `--loss-mode`** — the two arms get identical
   batches, which is what makes `tokens_processed` equal by construction.
+- **Batched generation matches single-prompt generation** token for token under
+  greedy decoding, so right-padded rows of different lengths cannot influence
+  each other during inference either.
+- **Base and tuned models run under identical decoding** — the two sidecar
+  `decoding` blocks must compare equal, which is `docs/TRACKS.md` §E's
+  requirement made testable.
 
 Expected ids, roles and supervised index lists are written into the tests as
 literals, not derived by calling the code under test, so they can be checked by
