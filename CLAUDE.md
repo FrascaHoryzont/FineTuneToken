@@ -152,7 +152,7 @@ it); **ask before the ~1.4 GB 50B checkpoint**.
 ## Local environment
 
 ```bash
-cd /Users/arianasadyr/MiniPLE/FineTuneToken
+cd <repository root>          # the directory holding train.py and AGENTS.md
 source .venv/bin/activate     # Python 3.12.11 (Homebrew), arm64
 ```
 

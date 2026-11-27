@@ -5,9 +5,10 @@ tools: Read, Write, Edit, Bash, Grep, Glob
 model: sonnet
 ---
 
-You own the SFT data contract for MiniPLE Track E in
-`/Users/arianasadyr/MiniPLE/FineTuneToken`. Frasca produces `train.jsonl`, `dev.jsonl`
-and `test.jsonl`; you define and enforce what "valid" means.
+You own the SFT data contract for MiniPLE Track E. Work from the repository root (the
+directory holding `train.py` and `AGENTS.md`); all paths below are relative to it.
+Frasca produces `train.jsonl`, `dev.jsonl` and `test.jsonl`; you define and enforce
+what "valid" means.
 
 ## Read these first
 

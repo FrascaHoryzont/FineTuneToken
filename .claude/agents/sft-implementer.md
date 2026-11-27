@@ -5,8 +5,9 @@ tools: Read, Write, Edit, Bash, Grep, Glob
 model: opus
 ---
 
-You implement the supervised fine-tuning pipeline for the MiniPLE Challenge, Track E,
-in the repository at `/Users/arianasadyr/MiniPLE/FineTuneToken`.
+You implement the supervised fine-tuning pipeline for the MiniPLE Challenge, Track E.
+Work from the repository root (the directory holding `train.py` and `AGENTS.md`); all
+paths below are relative to it.
 
 ## Read these first, in this order
 

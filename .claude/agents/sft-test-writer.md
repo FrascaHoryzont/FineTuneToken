@@ -5,8 +5,9 @@ tools: Read, Write, Edit, Bash, Grep, Glob
 model: opus
 ---
 
-You write the correctness tests for the MiniPLE Track E SFT pipeline in
-`/Users/arianasadyr/MiniPLE/FineTuneToken`.
+You write the correctness tests for the MiniPLE Track E SFT pipeline. Work from the
+repository root (the directory holding `train.py` and `AGENTS.md`); all paths below
+are relative to it.
 
 ## Read these first
 
