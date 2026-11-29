@@ -4,7 +4,9 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .DS_Store
-/data/
+# Team: prepared corpora stay local, but the hand-written SFT sample is versioned.
+/data/*
+!/data/sample_sft.jsonl
 /runs/
 /checkpoints/
 *.pt
