@@ -35,15 +35,17 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from model import MiniPLE, MiniPLEConfig
-from sft.collate import (
+from sft import (
+    MAX_SEQ_LEN,
+    ConversationTooLongError,
     Example,
     bucket_indices,
     build_example,
     collate,
+    load_tokenizer,
     masked_loss_sum,
     supervised_total,
 )
-from sft.template import MAX_SEQ_LEN, ConversationTooLongError, load_tokenizer
 from train import autocast_context, choose_device, log_metrics, sha256_file
 
 REPO_ROOT = Path(__file__).resolve().parent
@@ -90,13 +92,13 @@ class ConversationSet:
                     continue
                 raise SystemExit(
                     f"{path}:{line_number} (id={conversation_id}): {error}\n"
-                    "Run scripts/validate_sft_data.py on this file; the data step must "
+                    "Run `python sft.py validate` on this file; the data step must "
                     "drop over-long conversations, and nothing is truncated here."
                 ) from error
             except Exception as error:
                 raise SystemExit(
                     f"{path}:{line_number} (id={conversation_id}): {error}\n"
-                    "Run scripts/validate_sft_data.py on this file; the data step must "
+                    "Run `python sft.py validate` on this file; the data step must "
                     "drop over-long and invalid conversations, and nothing is truncated here."
                 ) from error
             self.records.append(record)
@@ -242,7 +244,7 @@ def choose_dtype(spec: str, device: torch.device) -> torch.dtype:
     """BF16 autocast on CUDA, FP32 on CPU and MPS.
 
     Deliberately not `train.choose_dtype`, which selects FP16 on MPS:
-    `docs/SFT_TASK_BRIEF.md` §2 fixes FP32 for CPU and MPS, and FP16 without a
+    `docs/SFT.md` fixes FP32 for CPU and MPS, and FP16 without a
     GradScaler would be unsafe for a correctness check anyway.
     """
     if spec == "bf16":

@@ -5,10 +5,10 @@ The contract between the data step (Frasca), the trainer, `chat.py`, and every
 evaluator.
 
 **Authority.** `AGENTS.md`, `docs/PROTOCOL.md` and `docs/TRACKS.md` §E win over
-this document. `docs/SFT_TASK_BRIEF.md` is the task definition. Where this file
+this document. Where this file
 resolves something the brief left open, it is recorded in §8.
 
-Implemented by `sft/template.py`. Every number and token id below was produced
+Implemented by `sft.py`. Every number and token id below was produced
 by running that module against the frozen tokenizer; none is hand-copied.
 
 ---
@@ -69,7 +69,7 @@ initially").
 - **Generation prompt**: rendering stops after `<|assistant_start|>`, so the
   first sampled token is the first response token.
 - **Control tokens are inserted as ids, never as text.** Each message's content
-  is encoded on its own (`sft/template.py::_encode`), so no BPE merge can span a
+  is encoded on its own (`sft.py::_encode`), so no BPE merge can span a
   marker or join two messages. Message content containing a marker as literal
   text is rejected, not escaped.
 - **System messages are folded into the first user turn**, separated by a blank
@@ -93,7 +93,7 @@ must learn to emit it — so response-only supervision is exactly
 `role == "assistant"` with no special case. `<|assistant_start|>` stays a
 `marker`: it is supplied at generation time and never predicted.
 
-### Worked example — `sample-0001`, 13 tokens
+### Worked example — a single turn, 13 tokens
 
 User `"Name two colors."`, assistant `"Red and blue."`:
 
@@ -116,7 +116,7 @@ User `"Name two colors."`, assistant `"Red and blue."`:
 Generation prompt for the same user turn:
 `[32759, 32760, 15273, 802, 2844, 46, 32761, 32762]`.
 
-### Worked example — system fold-in, `sample-0003`, 42 tokens
+### Worked example — system fold-in, 42 tokens
 
 Segment map (`role`, token span, length):
 
@@ -133,9 +133,9 @@ Segment map (`role`, token span, length):
 
 ### Round trip
 
-For all five conversations in `data/sample_sft.jsonl`,
 `tokenizer.decode(ids, skip_special_tokens=False)` reproduces the rendered
-string byte for byte, including `café`, `thé`, `水`, digits and newlines.
+string byte for byte, including `café`, `水`, digits and newlines. Checked in
+`tests/test_sft.py`.
 
 Note what is **not** claimed: piecewise encoding does not generally equal
 encoding the whole rendered string, because BPE merges can cross a piece
@@ -166,10 +166,10 @@ rendering. Index 0 is never a target — nothing predicts `<|bos|>`.
 
 `response` is a strict subset of `all` by construction.
 
-Verified on the sample file: `sample-0001` supervises targets
+Verified in `tests/test_sft.py`: the single-turn example supervises targets
 `[8, 9, 10, 11, 12]` under `response`, which decode to exactly
 `"Red and blue.<|assistant_end|>"` — nothing from the user turn, nothing from a
-marker. The multi-turn `sample-0002` supervises 21 of 38 targets under
+marker. A two-turn conversation supervises 21 of 38 targets under
 `response`, spanning **both** assistant turns (`[11…15]` and `[23…38]`), and
 those decode to `"Lisbon.<|assistant_end|>Oslo. Both are coastal capitals,
 which is common in Europe.<|assistant_end|>"`.
@@ -213,7 +213,7 @@ total is computed first:
 
 ```python
 microbatches = [collate(group) for group in groups]
-total = supervised_total(microbatches)          # sft/collate.py
+total = supervised_total(microbatches)          # sft.py
 for microbatch in microbatches:
     chunk_sum, _ = masked_loss_sum(model, microbatch)
     (chunk_sum / total).backward()
@@ -265,9 +265,9 @@ design and is reported, never equalized. The inherited pretraining budget —
 **49,999,872,000 tokens** — is reported separately and never pooled with SFT
 tokens.
 
-On `data/sample_sft.jsonl`, response-only supervision covers **46.5%** of
-rendered tokens (92 of 198). Real corpora will differ; the validator reports
-this fraction per file.
+On the current corpus (§7.1) response-only supervision covers **47.7%** of
+non-padding input tokens in `train.jsonl`. The validator reports this fraction
+per file.
 
 ## 6. Context limit
 
@@ -307,8 +307,8 @@ Keys are exactly `id`, `source`, `messages`; extra keys are reported. Rules:
 ### Validator
 
 ```bash
-.venv/bin/python scripts/validate_sft_data.py data/sample_sft.jsonl
-.venv/bin/python scripts/validate_sft_data.py data/train.jsonl data/dev.jsonl data/test.jsonl \
+.venv/bin/python sft.py validate data/train.jsonl data/dev.jsonl data/test.jsonl
+.venv/bin/python sft.py validate data/train.jsonl data/dev.jsonl data/test.jsonl \
     --out runs/data_summary.json
 ```
 
@@ -349,12 +349,12 @@ system delimiters — role-distinguishable in a decoded transcript, but with
 misleading token names. **Chosen by Ariana.** Reversible: it is one branch in
 `render`.
 
-### 8.2 `sft/template.py` was written in step 2, not step 3
+### 8.2 `sft.py` was written in step 2, not step 3
 Step 2 requires the validator to report token statistics "under our template",
 and step 3 owns the `sft/` package. Rather than implement the template twice —
 which would break the brief's own rule that the template be identical in
 training, `chat.py` and every evaluation — the canonical renderer was written
-now and the validator imports it. Step 3 adds `sft/collate.py` (masks, padding,
+now and the validator imports it. Step 3 adds `sft.py` (masks, padding,
 batching) and tests 1–7 against both.
 
 ### 8.3 Rendering cap is 2,048 ids, not 2,049
@@ -364,14 +364,15 @@ See §6. One token conservative; avoids boundary reasoning.
 Any id works because pad targets are masked; `<|bos|>` is in distribution.
 
 ### 8.5 Over-length is an error by default
-`scripts/validate_sft_data.py` exits non-zero when a file contains an over-long
+`python sft.py validate` exits non-zero when a file contains an over-long
 conversation, since a delivered `train.jsonl` must already have them dropped.
 `--allow-over-length` downgrades it for exploratory runs.
 
-### 8.6 `.gitignore` was modified
-Upstream `/data/` became `/data/*` plus `!/data/sample_sft.jsonl`, so the
-hand-written fixture is versioned while prepared corpora stay ignored. This is
-the only upstream file the team has changed.
+### 8.6 No upstream file is modified
+Our work is six new files. `data/` stays ignored by the upstream `.gitignore`,
+so corpora and `provenance.json` live locally and are submitted as evidence
+rather than committed (`docs/DELIVERABLES.md` prefers artifact storage to Git
+for data).
 
 ### 8.7 Near-duplicate defaults are 4-word shingles at Jaccard 0.7
 Chosen against a measured case: two conversations differing by two words out of
@@ -381,7 +382,7 @@ the threshold if the real corpus produces false positives; the exact score is
 reported for every flagged pair.
 
 ### 8.8 Fresh AdamW, no weight decay on 1-D parameters
-`docs/SFT_TASK_BRIEF.md` §3.4 specifies AdamW, so `train_sft.py` does not reuse
+the agreed budget definition specifies AdamW, so `train_sft.py` does not reuse
 the pretraining `MuonAdamW`. Decay applies to matrices and embeddings
 (`ndim >= 2`); RMSNorm gains and the per-head sink logits are excluded, the usual
 convention. Default `--weight-decay 0.0`.
@@ -403,7 +404,7 @@ batch size for one step.
 
 ### 8.11 Over-long conversations stop the trainer
 `train_sft.py` exits with the offending file, line and id, and points at
-`scripts/validate_sft_data.py`. `--skip-over-length` records the skipped ids in
+`python sft.py validate`. `--skip-over-length` records the skipped ids in
 `run_meta.json` instead. Nothing is truncated either way.
 
 ### 8.12 The LR schedule is exact, not estimated
@@ -455,7 +456,7 @@ special-casing either. The stop token is excluded from the response text.
 ```
 
 **95 tests, all passing on CPU in about 40 s**: the 29 upstream tests plus 66
-SFT tests. Checks 1–8 of `docs/SFT_TASK_BRIEF.md` §4 are covered.
+SFT tests. Checks 1–8 of the correctness checklist are covered.
 
 | Brief §4 check | Where |
 |---|---|
@@ -534,16 +535,33 @@ It must hash to
 (`baselines/manifest.json`). `train_sft.py` checks this automatically for any
 checkpoint inside `baselines/`, and `--expect-sha256` forces the check anywhere.
 
-### 11.2 Validate a data file (Frasca)
+### 11.2 Build the corpus
+
+```bash
+python sft.py build-data          # writes data/{train,dev,test}.jsonl + provenance.json
+```
+
+Fetches `databricks/databricks-dolly-15k` at the pinned revision
+`bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a` (CC BY-SA 3.0, human-written, so
+there is no teacher model to disclose), drops conversations over the context
+limit, removes exact and near-duplicates **before** splitting so no cluster can
+straddle two splits, then writes a 90/5/5 split at seed 1337.
+
+Current result: 15,011 rows → 37 over-length dropped → 327 duplicates removed →
+**13,183 / 732 / 732**. `data/provenance.json` records the source, revision,
+licence, what was dropped and the dedup thresholds; **submit it with the
+report** — `data/` is not committed.
+
+### 11.3 Validate a data file (Frasca)
 
 Format and rules: `docs/SFT.md` §7. The validator reports; it never
 rewrites a file.
 
 ```bash
-python scripts/validate_sft_data.py data/train.jsonl
+python sft.py validate data/train.jsonl
 
 ## all three splits at once, which also checks they are disjoint
-python scripts/validate_sft_data.py data/train.jsonl data/dev.jsonl data/test.jsonl \
+python sft.py validate data/train.jsonl data/dev.jsonl data/test.jsonl \
     --out runs/data_summary.json
 ```
 
@@ -558,7 +576,7 @@ truncated silently.
 Keep `runs/data_summary.json`: its numbers go straight into the report and
 `templates/result.json`.
 
-### 11.3 A 1M-token pilot on CUDA (Andreca)
+### 11.4 A 1M-token pilot on CUDA (Andreca)
 
 A short labelled pilot before any budgeted run. Its wall time on a 4070 has not
 been measured — `run_meta.json` records `wall_seconds`, and that measurement is
@@ -601,7 +619,7 @@ done
 Record every pilot in the ledger, including the ones that fail.
 `AGENTS.md`: *"Preserve negative results and failed pilots."*
 
-### 11.4 The controlled comparison (Daniele)
+### 11.5 The controlled comparison (Daniele)
 
 Two arms, one factor. **Everything except `--loss-mode` must be identical**,
 seed included. Batching is derived from conversation lengths and the seed and
@@ -635,7 +653,7 @@ Each run writes `metrics.jsonl`, `run_meta.json` and `sft_final.pt`. Keep all
 three: `run_meta.json` carries the git commit, the base and data hashes, both
 token counters, the environment and the final checkpoint hash.
 
-### 11.5 Batch generation for the evaluators
+### 11.6 Batch generation for the evaluators
 
 Input: one JSON object per line, `{"id": ..., "messages": [...]}`, ending on a
 `user` turn. Output: the same object plus `"response"` and `"generation"`, in
@@ -678,14 +696,14 @@ square of sequence length, so raise `--batch-size` as far as memory allows.
 Measure one small batch before launching a full IFEval sweep; if it is too slow,
 tell Ariana rather than editing `model.py`.
 
-### 11.6 Plots and evaluation
+### 11.7 Plots and evaluation
 
 ```bash
 ## one run
-python plot_sft_curves.py runs/sft_response_s1337
+python sft.py plot runs/sft_response_s1337
 
 ## both arms overlaid, which is the figure for the report
-python plot_sft_curves.py runs/sft_response_s1337 runs/sft_all_s1337 \
+python sft.py plot runs/sft_response_s1337 runs/sft_all_s1337 \
     --out runs/arms_s1337 --log-y
 ```
 
@@ -720,7 +738,7 @@ CUDA_VISIBLE_DEVICES=0 python scripts/evaluate_loss.py \
 > deliberately. The real counters are `tokens_processed` and
 > `tokens_supervised` in `run_meta.json`. `docs/SETUP.md` §7 says the same.
 
-### 11.7 Every flag and its default
+### 11.8 Every flag and its default
 
 ### `train_sft.py`
 
@@ -776,7 +794,7 @@ At least one of `--max-sft-tokens` and `--epochs` is required.
 | `--dtype` | `auto` | BF16 on CUDA, FP32 on CPU and MPS |
 | `--seed` | `1337` | |
 
-### `scripts/validate_sft_data.py`
+### `python sft.py validate`
 
 | Flag | Default | Meaning |
 |---|---|---|
@@ -790,7 +808,7 @@ At least one of `--max-sft-tokens` and `--epochs` is required.
 | `--max-report` | `20` | Ids listed per category on stdout |
 | `--out` | — | Machine-readable summary |
 
-### `plot_sft_curves.py`
+### `python sft.py plot`
 
 | Flag | Default | Meaning |
 |---|---|---|
@@ -800,7 +818,7 @@ At least one of `--max-sft-tokens` and `--epochs` is required.
 | `--mark-epochs` / `--no-mark-epochs` | on | Faint line at each epoch boundary |
 | `--log-y` | off | Logarithmic loss axis |
 
-### 11.8 Things that will bite
+### 11.9 Things that will bite
 
 - **Never run `bash scripts/train.sh`.** It is the pretraining launcher and it
   prepares the 6 GB corpus automatically when `DATA_DIR` has no metadata. Track E

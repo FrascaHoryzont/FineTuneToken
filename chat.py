@@ -1,6 +1,6 @@
 """Chat inference for MiniPLE base and SFT checkpoints.
 
-Uses the exact template of `sft/template.py`, so the unmodified base model and a
+Uses the exact template of `sft.py`, so the unmodified base model and a
 tuned model are prompted identically -- which `docs/TRACKS.md` §E requires:
 *"Run both the unmodified base model and tuned model under documented prompting
 and decoding conditions."*
@@ -39,13 +39,13 @@ import torch.nn.functional as F
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from model import MiniPLE, MiniPLEConfig
-from sft.collate import bucket_indices
-from sft.template import (
+from sft import (
     ASSISTANT_END_ID,
     BOS_ID,
     MAX_SEQ_LEN,
     ConversationTooLongError,
     InvalidConversationError,
+    bucket_indices,
     load_tokenizer,
     render,
 )
@@ -198,7 +198,7 @@ def decoding_settings(args: argparse.Namespace) -> dict[str, Any]:
         "stop_tokens": ["<|assistant_end|>", "<|bos|>"],
         "context_limit": MAX_SEQ_LEN,
         "seed": args.seed,
-        "template": "sft/template.py (docs/SFT.md §2)",
+        "template": "sft.py (docs/SFT.md §2)",
     }
 
 
