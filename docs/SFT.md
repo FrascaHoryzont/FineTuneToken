@@ -433,13 +433,36 @@ special-casing either. The stop token is excluded from the response text.
 
 ## 9. Open questions
 
-1. **Untrained role-token rows.** Ids 32760–32767 were never inputs or targets
-   during pretraining but, with tied embeddings, their rows took
-   softmax-denominator gradient and weight decay for 50B tokens. Measure their
-   norms against the mean row norm once `baselines/50b/final_l3_mix.pt` is
-   downloaded. If they are strongly suppressed, consider whether a documented
-   re-initialization is warranted — that would be a disclosed deviation and
-   needs a decision before the controlled runs, not after.
+1. **Role-token rows — measured, question closed.** Ids 32760–32767 never
+   appeared as inputs or targets in pretraining. Measured on
+   `baselines/50b/final_l3_mix.pt` (SHA256 `957249a4…`):
+
+   | | |
+   |---|---|
+   | row norm | **5.44**, the 99th percentile of ordinary rows (mean 3.20) |
+   | all eight rows | within 0.007 of each other |
+   | cosine with the mean hidden state | **+0.027**, against +0.0995 for ordinary tokens |
+   | logit rank on ordinary text | **~32,400 of 32,768**, bottom ~1%, on all three probes |
+   | gap to the mean ordinary logit | **10–12 nats**, consistently |
+
+   So the rows are not decayed toward zero — they are large but nearly
+   orthogonal to the hidden-state direction, which leaves the logit far down.
+   The base model will effectively never emit `<|assistant_end|>`, which is why
+   it runs to the length cap.
+
+   **Decision: no re-initialization.** The rows are well-conditioned, not
+   degenerate; SFT only has to move a 10–12 nat gap on a token that appears once
+   per response. Re-initializing would be a disclosed deviation with its own risk
+   and no measured benefit.
+
+   One consequence to watch: both arms supervise `<|assistant_end|>` identically,
+   but it is a larger *share* of the response-only arm's supervision, so that arm
+   may learn to stop sooner. If response-only wins on IFEval partly because it
+   terminates properly, that is a real mechanism — but it must be reported as
+   such, not folded into "better instruction following". Track the fraction of
+   generations ending in `stop_token`; `chat.py` already writes that histogram
+   into its sidecar.
+
 2. **A supervised-token-matched third arm.** The hypothesis holds
    `tokens_processed` equal (§5). A third arm matching `tokens_supervised`
    instead would separate "which tokens are supervised" from "how much
