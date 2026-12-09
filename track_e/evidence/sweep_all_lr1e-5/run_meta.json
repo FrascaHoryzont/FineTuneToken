@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "stage": "sft",
+  "args": {
+    "init_checkpoint": "baselines/50b/final_l3_mix.pt",
+    "expect_sha256": "957249a427b31e4237063cdc70d789551da6971c3da106a27a8c623d043a7898",
+    "train": "data/train.jsonl",
+    "dev": "data/dev.jsonl",
+    "tokenizer_dir": null,
+    "skip_over_length": false,
+    "loss_mode": "all",
+    "lr": 1e-05,
+    "weight_decay": 0.0,
+    "beta1": 0.9,
+    "beta2": 0.95,
+    "eps": 1e-08,
+    "warmup_ratio": 0.03,
+    "schedule": "cosine",
+    "min_lr_ratio": 0.0,
+    "grad_clip": 1.0,
+    "micro_batch_size": 4,
+    "grad_accum": 8,
+    "max_sft_tokens": 1000000,
+    "epochs": null,
+    "chunk_size": 2048,
+    "out_dir": "runs/sweep_all_lr1e-5",
+    "overwrite": false,
+    "device": "auto",
+    "dtype": "auto",
+    "seed": 1337,
+    "log_every": 10,
+    "eval_every": 25,
+    "save_every": 0
+  },
+  "command": "python train_sft.py --init-checkpoint baselines/50b/final_l3_mix.pt --expect-sha256 957249a427b31e4237063cdc70d789551da6971c3da106a27a8c623d043a7898 --train data/train.jsonl --dev data/dev.jsonl --out-dir runs/sweep_all_lr1e-5 --loss-mode all --max-sft-tokens 1000000 --lr 1e-5 --micro-batch-size 4 --grad-accum 8 --eval-every 25 --device auto --seed 1337",
+  "git_commit": "87c7ed3e784bde0597b790e6751f504221394f5b",
+  "git_dirty": false,
+  "base_checkpoint": {
+    "path": "baselines/50b/final_l3_mix.pt",
+    "sha256": "957249a427b31e4237063cdc70d789551da6971c3da106a27a8c623d043a7898",
+    "bytes": 1407273863,
+    "manifest_entry": "50b/final_l3_mix.pt",
+    "manifest_verified": true
+  },
+  "inherited_training_tokens": 49999872000,
+  "data": {
+    "train": {
+      "path": "data/train.jsonl",
+      "sha256": "7ec4a07f1c72a56232f83734f989e61503827ae05402bfd7f84645bc17d0dd63",
+      "conversations": 13183,
+      "skipped_over_length": []
+    },
+    "dev": {
+      "path": "data/dev.jsonl",
+      "sha256": "52023742239a99e7d1385d94f5195fe9f933f2b9dcf2a004f4f74df7f56391b3",
+      "conversations": 732,
+      "skipped_over_length": []
+    },
+    "tokenizer_dir": "baselines/validation"
+  },
+  "tokens_processed": 1003057,
+  "tokens_supervised": 1003057,
+  "supervised_fraction": 1.0,
+  "steps": 178,
+  "epochs_touched": 1,
+  "tokens_per_epoch": 2248221,
+  "budget_overshoot": 3057,
+  "final_dev_loss": 2.324417566483148,
+  "wall_seconds": 192.809660075,
+  "parameters": {
+    "trainable": 146496016
+  },
+  "environment": {
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 4070",
+    "precision": "torch.bfloat16",
+    "torch_version": "2.8.0+cu128",
+    "cuda_version": "12.8",
+    "cuda_device_capability": [
+      8,
+      9
+    ],
+    "peak_gpu_memory_bytes": 11888857600,
+    "python": "3.12.3",
+    "platform": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.39"
+  },
+  "checkpoint": {
+    "path": "runs/sweep_all_lr1e-5/sft_final.pt",
+    "sha256": "47e2bca91422fb65e08cd60194c5a7d618a8ce962c623a713a21e913d4432c27"
+  }
+}
