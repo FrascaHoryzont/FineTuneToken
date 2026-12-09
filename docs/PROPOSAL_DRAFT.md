@@ -1,10 +1,13 @@
 # Experiment proposal — draft for team review
 
-Filled from `templates/PROPOSAL.md`. **Draft status:** the pipeline, the
-template, the masks and the correctness checks are built and tested; the corpus,
-the exact budget and the GPU allocation are not yet fixed. Everything still open
-is marked **[OPEN]** and collected in the last section. No result in this
-document has been measured — there are no runs yet.
+Filled from `templates/PROPOSAL.md`. **Status, 2026-12-09:** pipeline, corpus,
+learning rate, batch geometry and throughput are fixed and measured. The
+comparison runs have not started. Everything still open is marked **[OPEN]** and
+collected in the last section.
+
+Every number below is either read from a raw log in `track_e/evidence/` or
+computed from one. Pilot figures are from 1M-token pilots and are labelled as
+such — they are not results.
 
 - **Team / authors:** Ariana (SFT pipeline), Frasca (data), Andreca (GPU pilots,
   IFEval), Daniele (infrastructure, final runs).
@@ -30,7 +33,7 @@ document has been measured — there are no runs yet.
 - **Primary metric and exact success criterion:** IFEval accuracy, reported at
   **prompt level and instruction level separately** (`docs/PROTOCOL.md`).
   Success: response-only beats all-token on prompt-level IFEval by a margin
-  larger than the spread across seeds 1337/1338/1339, **and** its mean drop
+  larger than the spread across the seeds actually run, **and** its mean drop
   across the four benchmarks relative to the unmodified base model is within
   2 points. Rejection: the gap lies inside run-to-run variability, or
   response-only is worse on either axis. Both outcomes get reported;
@@ -53,8 +56,9 @@ document has been measured — there are no runs yet.
 - **Parameters:** 146,496,016 total, all trainable (full fine-tuning, no
   adapters, no auxiliary heads), 146,496,016 active per token. Inside the
   131,846,415–161,145,617 band. The frozen tokenizer is kept and no embedding is
-  resized, so the count is unchanged from the base model. **[OPEN]** peak VRAM —
-  to be measured in the 1M-token pilot and read from `run_meta.json`.
+  resized, so the count is unchanged from the base model. Peak VRAM measured in
+  the pilots at micro-batch 4 × accumulation 8: **10.53 GiB** (`response`),
+  **11.07 GiB** (`all`) — comfortable on a 24 GB 3090.
 
 - **Starting checkpoint and inherited budget:** `baselines/50b/final_l3_mix.pt`,
   SHA256 `957249a427b31e4237063cdc70d789551da6971c3da106a27a8c623d043a7898`
@@ -71,8 +75,18 @@ document has been measured — there are no runs yet.
   IFEval prompts and responses, the four benchmarks, `val_l2.bin` and our
   preregistered prompt set are excluded from tuning data. Repeated exposures are
   counted as tokens and every epoch boundary is logged.
-  **[OPEN]** corpus choice, source revisions, licences, mixture by token count,
-  and split sizes — Frasca, with provenance recorded before any training.
+
+  **Corpus (fixed):** `databricks/databricks-dolly-15k`, revision
+  `bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a`, licence CC BY-SA 3.0,
+  human-written — no teacher model to disclose. Built by `python sft.py
+  build-data`, which reproduces the splits byte for byte. 15,011 rows → 37
+  dropped for exceeding the 2048-token context → 327 exact and near-duplicates
+  removed **before** splitting → **train 13,183 / dev 732 / test 732**. Eight
+  source categories, each present in all three splits. Median rendered length
+  106 tokens, p99 ≈ 1,035. Assistant tokens are **47.7%** of train. Provenance
+  in `data/provenance.json`; the corpus itself is not committed.
+  **[OPEN]** whether to add a second source (e.g. `no_robots`) — Frasca. Adding
+  one means re-running `build-data` and re-checking duplicates across both.
 
 - **Training budget, evaluation grid, LR schedule:** budget expressed in
   `tokens_processed` (non-padding input tokens), identical across arms;
@@ -80,20 +94,56 @@ document has been measured — there are no runs yet.
   assistant-token loss every 50 updates, always under the `response` mask
   whatever the arm trains with, so both are compared on the same quantity.
   AdamW, cosine decay, 3% warmup, grad-clip 1.0, BF16 autocast on CUDA.
-  **[OPEN]** the budget itself and the peak learning rate — chosen from the
-  pilots in `docs/SFT.md` §11.3, on the **dev** split only.
+
+  **Learning rate (fixed): 5e-5 for both arms**, chosen from a sweep run
+  separately per mode at an equal 1M-token pilot budget, so the tuning budget is
+  matched as `docs/PROTOCOL.md` requires. Dev assistant-token loss, lower better:
+
+  | peak LR | `response` | `all` |
+  |---|---:|---:|
+  | 5e-6 | 2.3463 | 2.3576 |
+  | 1e-5 | 2.3120 | 2.3244 |
+  | **5e-5** | **2.2912** | **2.2890** |
+  | 1e-4 | 2.3244 | 2.3082 |
+
+  5e-5 wins in both modes, so one value serves both arms without favouring
+  either. Note the two arms are within 0.0022 of each other at 1M tokens, with
+  `all` marginally ahead — at this budget that is noise, not evidence, but it
+  does mean the hypothesis is not yet supported.
+
+  **Batch geometry (fixed): micro-batch 4 × accumulation 8.** The sweep was run
+  at this geometry, so the chosen LR only transfers if the reported runs use it
+  too. It is also what fits: at 8 × 4 the pilot peaked at **16.42 GiB** on a
+  12 GB RTX 4070 and spilled to host memory, taking **980 s** against **161 s**
+  for the same 1M tokens at 4 × 8 — a sixfold slowdown with no change to the
+  objective. 8 × 4 would fit a 24 GB 3090, but switching now would invalidate
+  the sweep.
+
+  **[OPEN]** the token budget for the reported runs — Daniele, from the
+  throughput below.
 
 - **GPU model, allocation, estimated hours:** RTX 4070 for pilots (Andreca),
-  Modal A10G for infrastructure dry runs (Daniele), one rented RTX 3090 on
-  Vast.ai for every reported run. CPU-only development on Ariana's MacBook.
-  **[OPEN]** per-run and total GPU-hours — estimated from the 1M-token pilot,
-  then confirmed against the instructor's allocation before the final runs.
-  `AGENTS.md` requires an allocation before a long GPU job.
+  one **self-funded** rented RTX 3090 on Vast.ai for every reported run. CPU-only
+  development on Ariana's MacBook. No institutional allocation exists, so the
+  budget is a spending decision, not an entitlement.
+
+  Measured on the 4070 at 4 × 8: **165 s per 1M tokens** (`response`),
+  **192 s** (`all`). `all` is consistently ~17% slower because the masked loss
+  projects only supervised rows to logits, and `all` has roughly twice as many —
+  so equal-token runs are **not** equal-time, and the report must say so.
+
+  One epoch of `train.jsonl` is 2,248,221 input tokens. At a 20M-token budget
+  that is ~8.9 epochs, about 55 min per `response` run and 64 min per `all` run,
+  so roughly **3 GPU-hours for three runs** and **7 GPU-hours for seven**. 3090
+  throughput is expected to differ from the 4070 and will be re-measured on the
+  rented card before the budget is finalized.
 
 - **Pilot, correctness check, ablation:**
-  - *Pilot:* 1M `tokens_processed`, response-only, labelled as a pilot, to check
-    the dev loss falls, the gradient norm is not pinned at the clip, and memory
-    fits.
+  - *Pilot — done.* Nine 1M-token pilots on an RTX 4070, raw logs in
+    `track_e/evidence/`. Dev loss falls in every one, gradient norms stay off
+    the clip, memory fits at 4 × 8. All nine consumed `tokens_processed` of
+    1,001,892–1,003,057, confirming the equal-budget guarantee holds on real
+    data and not only in the tests.
   - *Correctness checks — already built and passing,* 95 tests on CPU in ~40 s:
     the mask/shift test with hand-written expected indices; supervised labels
     that decode to exactly the assistant turns; `response` ⊂ `all`; padding
@@ -107,8 +157,8 @@ document has been measured — there are no runs yet.
     arm. If response-only still wins, the effect is about *which* tokens are
     supervised. If the gap disappears, it was only about *how much* supervision
     there was, and our stated mechanism is wrong.
-  - *Second ablation if budget allows:* learning-rate sensitivity, since a
-    difference that only appears at one LR is not a robust finding.
+  - *Learning-rate sensitivity — already covered* by the per-mode sweep above,
+    which shows the same optimum for both arms.
 
 - **Stopping conditions and target-checkpoint saving:** stop at the token
   budget; `--save-every` writes `latest.pt` and the final `sft_final.pt` always.
@@ -129,7 +179,11 @@ document has been measured — there are no runs yet.
   Decisions are made on dev only. The test split stays untouched until the final
   report, and results are labelled development-set until the instructor supplies
   a held-out set.
-  **[OPEN]** the IFEval subset and harness (Andreca) — the existing
+  **[OPEN]** the IFEval subset, the generation evaluator, and the preregistered
+  prompt set with its rubric (Andreca). The subset rule agreed in the team chat:
+  drop prompts that cannot be answered inside the 512-token limit, and drop any
+  prompt that also appears in training data; the dropped list is frozen and
+  reported. The existing
   `scripts/evaluate.py` scores multiple-choice likelihoods only and raises
   `NotImplementedError` for `generate_until`, so a generation evaluator must be
   added without touching the multiple-choice scoring. `chat.py --prompts/--out`
@@ -137,7 +191,7 @@ document has been measured — there are no runs yet.
 
 - **Primary references and code revisions:** assignment source
   `spindro/miniple-challenge` @ `9d61d15` (tag v1.1.0); our work on
-  `FrascaHoryzont/FineTuneToken`, branch `feature/sft-pipeline`. Pipeline
+  `FrascaHoryzont/FineTuneToken`, branch `track-e-sft`. Pipeline
   specification: `docs/SFT.md`. Commands: `docs/SFT.md` §11.
   **[OPEN]** the published work on response-only masking that we cite — to be
   read and cited with its exact revision before the report. `AGENTS.md`: *"Read
@@ -146,18 +200,37 @@ document has been measured — there are no runs yet.
   as exactly that.
 
 - **Known risks and uncertainties:**
-  1. **Untrained role-token rows.** Ids 32760–32767 never appeared as inputs or
-     targets in pretraining, yet with tied embeddings their rows absorbed
-     softmax-denominator gradient and weight decay for 50B tokens. If they are
-     strongly suppressed, the model may resist emitting `<|assistant_end|>` and
-     fail to stop — which would hurt both arms, but response-only more, since
-     the stop token is a larger share of its supervision. **Check the row norms
-     against the mean row norm before the controlled runs**, and decide then
-     whether a documented re-initialization is warranted. Deciding afterwards
-     would not be a controlled comparison.
-  2. **Effect size versus seed noise.** A 146.5M model tuned on a modest corpus
-     may show a difference smaller than seed variance. Three seeds are planned;
-     with one seed the claim is labelled preliminary.
+  1. **Role-token rows — closed, no re-initialization.** Ids 32760–32767 never
+     appeared in pretraining. Measured on the base checkpoint: norm 5.44, the
+     99th percentile of ordinary rows, so not decayed to zero — but cosine with
+     the mean hidden state is +0.027 against +0.0995 for ordinary tokens, which
+     puts `<|assistant_end|>`'s logit in the bottom 1%, 10–12 nats below
+     average. The decision not to re-initialize was recorded **before** any
+     training, and the pilots then confirmed it
+     (`track_e/evidence/stopcheck/summary.json`, 100 dev prompts, greedy):
+     tuned models emit `<|assistant_end|>` in **90/100** (`response`) and
+     **84/100** (`all`) generations, against **0/100** for the base model.
+
+     One precision the report must keep: the base model is not simply
+     non-terminating. It emitted the pretraining document delimiter `<|bos|>`
+     11 times and ran to the length cap in the other 89, with a median of 512
+     generated tokens against 30 for the tuned `response` model. `chat.py`
+     counts both markers as `stop_token`, so "never stops" is wrong — "never
+     emits the end-of-turn marker" is right.
+
+     Whatever is decided stays frozen and applies identically to both arms and
+     the ablation.
+
+     The consequence stands as a confound: the stop token is a larger share of
+     the `response` arm's supervision, and the pilot gap (90 vs 84) is in the
+     predicted direction. If `response` wins on IFEval, we must check how much
+     of that is simply terminating properly, and report it as the mechanism.
+  2. **Effect size versus seed noise.** At 1M tokens the two arms differ by
+     0.0022 on dev, which is nothing. The team agreed to add seeds 1338/1339
+     *only if the pilots showed runs were cheap enough* — they do (~1 GPU-hour
+     per run at a 20M budget), so **the agreed condition is met and three seeds
+     are now the plan**. If the schedule slips, fall back to seed 1337 alone and
+     label the claim preliminary, which `docs/PROTOCOL.md` §72 permits.
   3. **The base model is not a chat model.** It will usually run to the length
      cap rather than stopping. That is a reportable result, not something to fix
      by changing its decoding — doing so would break the parity requirement.
@@ -178,31 +251,53 @@ document has been measured — there are no runs yet.
 
 ## Experiment ledger
 
-No run has been performed. Rows are filled as runs complete, failed pilots
-included.
+Raw logs for every row below are in `track_e/evidence/`. Pilots are labelled as
+pilots and are not results.
 
-| Run | Change / hypothesis | Seed | Tokens (processed / supervised) | GPU-hours | Result / status | Next decision |
-|---|---|---|---|---|---|---|
-| pilot_response_1m | smoke: does dev loss fall, does memory fit | 1337 | 1M / tbd | — | **not run** | gate for the LR sweep |
-| pilot_lr_sweep | LR sensitivity on dev only | 1337 | 1M each / tbd | — | **not run** | pick the peak LR |
-| control (`--loss-mode all`) | all-token supervision | 1337 | tbd / tbd | — | **not run** | — |
-| candidate (`--loss-mode response`) | response-only supervision | 1337 | tbd (equal) / tbd (lower) | — | **not run** | — |
-| ablation (supervised-matched) | isolates *which* tokens from *how many* | 1337 | lower / matched to candidate | — | **not run** | decides the mechanism claim |
-| seeds 1338, 1339 | both arms repeated | 1338/1339 | tbd | — | **not run** | robustness, budget permitting |
+| Run | Change / hypothesis | Seed | Tokens processed / supervised | Wall | Dev loss | Status |
+|---|---|---|---:|---:|---:|---|
+| pilot_response_1m | smoke test at 8 × 4 | 1337 | 1,001,892 / 491,687 | 980 s | 2.3065 | **done** — 16.42 GiB peak on a 12 GB card, spilled to host memory; geometry rejected |
+| pilot_response_1m_mb4 | same at 4 × 8 | 1337 | 1,003,057 / 485,782 | 161 s | 2.3120 | **done** — 10.53 GiB, 6× faster; geometry adopted |
+| sweep_response_lr5e-6 | LR sensitivity, dev only | 1337 | 1,003,057 / 485,782 | 165 s | 2.3463 | **done** |
+| sweep_response_lr5e-5 | LR sensitivity, dev only | 1337 | 1,003,057 / 485,782 | 164 s | **2.2912** | **done** — best for `response` |
+| sweep_response_lr1e-4 | LR sensitivity, dev only | 1337 | 1,003,057 / 485,782 | 165 s | 2.3244 | **done** |
+| sweep_all_lr5e-6 | LR sensitivity, dev only | 1337 | 1,003,057 / 1,003,057 | 195 s | 2.3576 | **done** |
+| sweep_all_lr1e-5 | LR sensitivity, dev only | 1337 | 1,003,057 / 1,003,057 | 193 s | 2.3244 | **done** |
+| sweep_all_lr5e-5 | LR sensitivity, dev only | 1337 | 1,003,057 / 1,003,057 | 191 s | **2.2890** | **done** — best for `all` |
+| sweep_all_lr1e-4 | LR sensitivity, dev only | 1337 | 1,003,057 / 1,003,057 | 191 s | 2.3082 | **done** |
+| control (`--loss-mode all`) | all-token supervision | 1337 | budget / equal to it | — | — | **not run** |
+| candidate (`--loss-mode response`) | response-only supervision | 1337 | budget (equal) / ~48% of it | — | — | **not run** |
+| ablation (supervised-matched) | isolates *which* tokens from *how many* | 1337 | lower / matched to candidate | — | — | **not run** — decides the mechanism claim |
+| seeds 1338, 1339 | both arms repeated | 1338/1339 | budget | — | — | **not run** — condition met, planned |
+
+Nine pilots consumed about 9M tokens and roughly 0.6 GPU-hours in total.
 
 ## Open questions for the team
 
-1. **Corpus** — which SFT dataset, which revision, what licence, how big?
-   (Frasca.) Everything budget-shaped depends on this.
-2. **Token budget** — what is `--max-sft-tokens` for the reported runs? Needs
-   the corpus size and the GPU allocation.
-3. **GPU allocation** — how many GPU-hours do we actually have? `AGENTS.md`
-   requires this before a long job, and three seeds × three arms may not fit.
-4. **IFEval subset and harness** — which subset, scored how, by whom? Needs to
-   be frozen before any generations are inspected.
-5. **Preregistered prompt set and rubric** — who writes them, and when? They
-   must be fixed before we look at any output.
-6. **Role-token embedding norms** — needs the 1.4 GB checkpoint downloaded, and
-   a decision recorded before the controlled runs (risk 1).
-7. **Supervised-matched ablation** — confirm it is in scope; it is the only
-   experiment that tests the stated mechanism rather than the headline effect.
+1. **Token budget** — what is `--max-sft-tokens` for the reported runs?
+   Throughput is known, so this is now a choice, not a blocker. Daniele.
+2. **A second corpus source** — is dolly-15k enough on its own? Frasca.
+3. **Benchmark leakage** — confirm no IFEval or multiple-choice benchmark text
+   can reach training data. Our validator checks duplicates inside our own
+   files; it cannot see the benchmarks. Frasca.
+4. **IFEval subset, generation evaluator, preregistered prompt set and rubric** —
+   all frozen before any generation is inspected. Andreca.
+5. **Where checkpoint files are submitted**, and how the discussion dates
+   (14, 17, 18, 23 December) are assigned. For the professor.
+6. **A citation for response-only masking.** `AGENTS.md` requires reading what
+   we rely on and citing the exact revision. Our hypothesis is currently our
+   own reasoning, not a reproduction, and the report should say so unless we
+   find and read a source.
+
+## What changed since the first draft
+
+- Corpus chosen, built and verified; was `[OPEN]`.
+- Learning rate fixed at 5e-5 from a per-mode sweep; was `[OPEN]`.
+- Batch geometry fixed at 4 × 8 with a measured reason; was unstated.
+- Throughput and VRAM measured; GPU-hours were `[OPEN]`.
+- Role-token question closed with a measurement plus a pilot confirmation; was
+  risk 1 and a blocker.
+- Branch name corrected from `feature/sft-pipeline` to `track-e-sft`.
+- Seeds: the team's own condition for three seeds has been met.
+- Added: `all` runs ~17% slower than `response` at equal tokens, so equal-token
+  is not equal-time.
