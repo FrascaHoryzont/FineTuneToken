@@ -123,6 +123,30 @@ Protocol, subset and scorer: [`ifeval/PROTOCOL.md`](ifeval/PROTOCOL.md).
   `chat.py` smoke-tested on 2 subset prompts with 8 new tokens (format check
   only; outputs deleted unread). No model has been evaluated on IFEval yet.
 
+## 2026-12-10: IFEval, base model
+
+`track_e/ifeval/run_ifeval.sh base baselines/50b/final_l3_mix.pt` on the RTX
+4070 (generation 1,009 s, 245,340 tokens). Scores read from `scores.json`
+only; no response was read. Outputs sha256 `ef247222…`.
+
+| Metric | Base |
+|---|---|
+| Prompt-level strict (primary) | **0.2076** |
+| Instruction-level strict | 0.3275 |
+| Prompt-level loose | 0.2248 |
+| Instruction-level loose | 0.3474 |
+| Stops (`stop_token` / 512 cap) | 65 / 460 |
+
+Caveat for the report: the base model runs to the 512-token cap on 460 of 525
+prompts, and long text passes "include X" checks by chance more often (e.g.
+`detectable_format:title` 0.89, `detectable_content:postscript` 0.81,
+`keywords:existence` 0.79), while it scores 0 on format checks such as JSON,
+quotation and response language. Tuned models answer much more briefly, so
+per-type comparisons against the base must keep answer length in mind.
+
+Proposal to the team: evaluate every model on this same GPU, so greedy bf16
+decoding does not differ by hardware.
+
 ## Compute so far
 
 | Item | GPU seconds (RTX 4070) |
@@ -130,7 +154,8 @@ Protocol, subset and scorer: [`ifeval/PROTOCOL.md`](ifeval/PROTOCOL.md).
 | Training, 9 runs above | 2,405 |
 | Base dev loss | 6 |
 | Stop check, 3 models | 1,001 |
-| **Total** | **3,412 (about 0.95 GPU-hours)** |
+| IFEval, base model | 1,009 |
+| **Total** | **4,421 (about 1.2 GPU-hours)** |
 
 Measured wall time of each step; model loading and startup (a few seconds per
 process) not included.
