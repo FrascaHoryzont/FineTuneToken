@@ -73,8 +73,11 @@ such — they are not results.
   **before** batching, document-disjoint, exact and near-duplicates removed
   (MinHash+LSH candidates scored by exact Jaccard ≥ 0.7 over 4-word shingles).
   IFEval prompts and responses, the four benchmarks, `val_l2.bin` and our
-  preregistered prompt set are excluded from tuning data. Repeated exposures are
-  counted as tokens and every epoch boundary is logged.
+  preregistered prompt set must not appear in tuning data. **One exception was
+  found:** IFEval prompt key 1999 shares 116 of its 156 13-word sequences with
+  `data/train.jsonl`, so its text was in the training data of every pilot. It
+  is excluded from our IFEval subset and must be disclosed in the report.
+  Repeated exposures are counted as tokens and every epoch boundary is logged.
 
   **Corpus (fixed):** `databricks/databricks-dolly-15k`, revision
   `bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a`, licence CC BY-SA 3.0,
@@ -140,8 +143,10 @@ such — they are not results.
 
 - **Pilot, correctness check, ablation:**
   - *Pilot — done.* Nine 1M-token pilots on an RTX 4070, raw logs in
-    `track_e/evidence/`. Dev loss falls in every one, gradient norms stay off
-    the clip, memory fits at 4 × 8. All nine consumed `tokens_processed` of
+    `track_e/evidence/`. Dev loss falls in every one; pre-clip gradient
+    norms were 1.9–6.7 at every logged update, so updates are clipped at 1.0
+    throughout and the effective step is smaller than the nominal LR; memory
+    fits at 4 × 8. All nine consumed `tokens_processed` of
     1,001,892–1,003,057, confirming the equal-budget guarantee holds on real
     data and not only in the tests.
   - *Correctness checks — already built and passing,* 95 tests on CPU in ~40 s:
@@ -179,15 +184,19 @@ such — they are not results.
   Decisions are made on dev only. The test split stays untouched until the final
   report, and results are labelled development-set until the instructor supplies
   a held-out set.
-  **[OPEN]** the IFEval subset, the generation evaluator, and the preregistered
-  prompt set with its rubric (Andreca). The subset rule agreed in the team chat:
-  drop prompts that cannot be answered inside the 512-token limit, and drop any
-  prompt that also appears in training data; the dropped list is frozen and
-  reported. The existing
-  `scripts/evaluate.py` scores multiple-choice likelihoods only and raises
-  `NotImplementedError` for `generate_until`, so a generation evaluator must be
-  added without touching the multiple-choice scoring. `chat.py --prompts/--out`
-  is the agreed interface.
+  **IFEval (fixed, 2026-12-10):** frozen subset of **525 prompts / 803
+  instructions** (all 25 types) from `google/IFEval` @ `966cd895`, sha256
+  `b4fe85bd…be25a`; protocol, subset and scorer in `track_e/ifeval/`
+  (`PROTOCOL.md`). Dropped, by the rule agreed in the team chat: 15 prompts
+  that need more words than 512 new tokens can hold (~376 words at the
+  tokenizer's measured 1.36 tokens per word), and 1 prompt found in our
+  training data (see Data). Scoring uses lm-eval's port of the official IFEval
+  checks unchanged, on `chat.py --prompts/--out` outputs; `scripts/evaluate.py`
+  is not touched. Primary metric: strict prompt-level. Deviation to report:
+  lm-eval's own task allows 1280 new tokens and no chat template; we use 512
+  and our template, so scores are not comparable with published IFEval
+  numbers.
+  **[OPEN]** the preregistered prompt set and its rubric (Andreca).
 
 - **Primary references and code revisions:** assignment source
   `spindro/miniple-challenge` @ `9d61d15` (tag v1.1.0); our work on
@@ -277,11 +286,12 @@ Nine pilots consumed about 9M tokens and roughly 0.6 GPU-hours in total.
 1. **Token budget** — what is `--max-sft-tokens` for the reported runs?
    Throughput is known, so this is now a choice, not a blocker. Daniele.
 2. **A second corpus source** — is dolly-15k enough on its own? Frasca.
-3. **Benchmark leakage** — confirm no IFEval or multiple-choice benchmark text
-   can reach training data. Our validator checks duplicates inside our own
-   files; it cannot see the benchmarks. Frasca.
-4. **IFEval subset, generation evaluator, preregistered prompt set and rubric** —
-   all frozen before any generation is inspected. Andreca.
+3. **Benchmark leakage** — IFEval is checked (13-gram overlap against
+   train/dev/test): one prompt, key 1999, is in `train.jsonl` and was dropped
+   from the subset. Still to check: the four multiple-choice benchmarks and our
+   preregistered prompt set. Frasca.
+4. **Preregistered prompt set and rubric** — frozen before any generation is
+   inspected. Andreca. (IFEval subset and evaluator: done.)
 5. **Where checkpoint files are submitted**, and how the discussion dates
    (14, 17, 18, 23 December) are assigned. For the professor.
 6. **A citation for response-only masking.** `AGENTS.md` requires reading what
@@ -301,3 +311,8 @@ Nine pilots consumed about 9M tokens and roughly 0.6 GPU-hours in total.
 - Seeds: the team's own condition for three seeds has been met.
 - Added: `all` runs ~17% slower than `response` at equal tokens, so equal-token
   is not equal-time.
+- IFEval subset frozen (525 prompts) and evaluator added; was `[OPEN]`.
+- One IFEval prompt found in the training corpus: dropped from the subset and
+  to be disclosed.
+- Corrected: pilot updates are clipped throughout; an earlier version of this
+  draft said the gradient norms stayed off the clip.

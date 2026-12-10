@@ -101,6 +101,28 @@ more often (90 vs 84 of 100; one seed, small sample, not tested for
 significance), the direction `docs/SFT.md` anticipates; if `response` wins on
 IFEval, stopping behaviour must be reported as a possible mechanism.
 
+## 2026-12-10: IFEval subset frozen and evaluator ready
+
+Protocol, subset and scorer: [`ifeval/PROTOCOL.md`](ifeval/PROTOCOL.md).
+
+- Eval tools installed in the training venv: `requirements-eval.txt`
+  (lm-eval @ `d6de816`) plus `langdetect`, `nltk`, `immutabledict`. A dry run
+  first; the only existing package changed was `python-dateutil` 4.0.0 →
+  2.9.0.post0 (not used by training or `chat.py`). torch 2.8.0, numpy 2.5.5,
+  flash-attn 2.8.3.post1 unchanged.
+- Source `google/IFEval` @ `966cd895…`, 541 prompts.
+- **Decision (team, option A): 525 prompts / 803 instructions**, sha256
+  `b4fe85bd…be25a`. Excluded 15 prompts needing more than ~376 words (does not
+  fit in 512 new tokens) and 1 prompt (key 1999) whose text is in
+  `data/train.jsonl`. Option B (also drop "at least N sentences" with N > 21,
+  514 prompts) rejected: short sentences can fit.
+- Primary metric: strict prompt-level; strict/loose × prompt/instruction level
+  all reported.
+- Scorer self-tested on hand-written responses (10/10 as expected, empty
+  answers score 0, incomplete or differently decoded outputs refused).
+  `chat.py` smoke-tested on 2 subset prompts with 8 new tokens (format check
+  only; outputs deleted unread). No model has been evaluated on IFEval yet.
+
 ## Compute so far
 
 | Item | GPU seconds (RTX 4070) |

@@ -1,0 +1,101 @@
+{
+ "source": {
+  "repo": "google/IFEval",
+  "revision": "966cd89545d6b6acfd7638bc708b98261ca58e84",
+  "file": "ifeval_input_data.jsonl",
+  "sha256": "6a85310ca8ce15eff755aa08a3a4ff931c7e273e7515ebb3c492ea85fd8288f2"
+ },
+ "inputs_sha256": {
+  "baselines/validation/tokenizer.json": "78025606dd6a505cd74f4b187866bf5540ee83239131aa2f1ddefdfd2e104272",
+  "data/train.jsonl": "7ec4a07f1c72a56232f83734f989e61503827ae05402bfd7f84645bc17d0dd63",
+  "data/dev.jsonl": "52023742239a99e7d1385d94f5195fe9f933f2b9dcf2a004f4f74df7f56391b3",
+  "data/test.jsonl": "291974920f1d2a16654800e1039bdde4aa43e4160873b8b92e405dda4c0bba52"
+ },
+ "max_new_tokens": 512,
+ "dev_tokens_per_word": 1.3594,
+ "max_words_in_budget": 376.63,
+ "contamination_ngram": 13,
+ "prompts_source": 541,
+ "prompts_kept": 525,
+ "prompts_excluded": 16,
+ "instructions_kept": 803,
+ "instructions_kept_by_type": {
+  "change_case:capital_word_frequency": 25,
+  "change_case:english_capital": 24,
+  "change_case:english_lowercase": 37,
+  "combination:repeat_prompt": 41,
+  "combination:two_responses": 24,
+  "detectable_content:number_placeholders": 26,
+  "detectable_content:postscript": 26,
+  "detectable_format:constrained_response": 10,
+  "detectable_format:json_format": 17,
+  "detectable_format:multiple_sections": 14,
+  "detectable_format:number_bullet_lists": 31,
+  "detectable_format:number_highlighted_sections": 48,
+  "detectable_format:title": 37,
+  "keywords:existence": 38,
+  "keywords:forbidden_words": 48,
+  "keywords:frequency": 40,
+  "keywords:letter_frequency": 33,
+  "language:response_language": 31,
+  "length_constraints:nth_paragraph_first_word": 12,
+  "length_constraints:number_paragraphs": 27,
+  "length_constraints:number_sentences": 52,
+  "length_constraints:number_words": 36,
+  "punctuation:no_comma": 64,
+  "startend:end_checker": 25,
+  "startend:quotation": 37
+ },
+ "excluded": {
+  "19": [
+   "needs at least 600 words > 376.6"
+  ],
+  "30": [
+   "needs at least 600 words > 376.6"
+  ],
+  "152": [
+   "needs at least 900 words > 376.6"
+  ],
+  "209": [
+   "needs at least 400 words > 376.6"
+  ],
+  "1069": [
+   "needs at least 500 words > 376.6"
+  ],
+  "1072": [
+   "needs at least 400 words > 376.6"
+  ],
+  "1216": [
+   "needs at least 800 words > 376.6"
+  ],
+  "1258": [
+   "needs at least 600 words > 376.6"
+  ],
+  "1643": [
+   "needs at least 801 words > 376.6"
+  ],
+  "1781": [
+   "needs at least 800 words > 376.6"
+  ],
+  "1999": [
+   "shares 116 13-grams with the SFT data"
+  ],
+  "2246": [
+   "needs at least 400 words > 376.6"
+  ],
+  "2751": [
+   "needs at least 400 words > 376.6"
+  ],
+  "3114": [
+   "needs at least 900 words > 376.6"
+  ],
+  "3425": [
+   "needs at least 1200 words > 376.6"
+  ],
+  "3538": [
+   "needs at least 600 words > 376.6"
+  ]
+ },
+ "subset_file": "ifeval_subset.jsonl",
+ "subset_sha256": "b4fe85bd131ce7ed2d53796307027059e67a65e9f0d0205c71f21d9dd9dbe25a"
+}
