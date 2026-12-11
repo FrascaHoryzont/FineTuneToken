@@ -1,0 +1,57 @@
+# Track E final runs: how to launch them
+
+One script does everything: [`final_runs.sh`](final_runs.sh). Tested end to
+end on the RTX 4070 with a tiny budget (2026-12-11).
+
+## Machine
+
+Linux x86_64, Python 3.12 (with `venv`), an NVIDIA GPU with at least 12 GB
+(micro-batch 4 peaks at about 11 GiB), and **at least 40 GB of free disk**
+(base checkpoint 1.4 GB, environment about 10 GB, about 1.8 GB per finished
+run plus a rolling `latest.pt`).
+
+## Run
+
+```bash
+git clone https://github.com/FrascaHoryzont/FineTuneToken.git
+cd FineTuneToken
+git checkout track-e-sft
+tmux                                     # so the runs survive an SSH disconnect
+BUDGET=20000000 bash track_e/final_runs.sh
+```
+
+`BUDGET` is the agreed number of tokens per run (20000000 is only an example).
+Optional: `SEEDS="1337 1338 1339"` for the extra seeds, `TAG=4070` when running
+on another machine (default `3090`), `ABLATION=0` to skip the ablation.
+
+If anything stops it, just run the same command again: finished runs are
+skipped, an interrupted run starts over.
+
+## What it does
+
+1. Installs the environment if missing, downloads and verifies the base
+   checkpoint, builds and verifies the data (same hashes as every pilot).
+2. Refuses to start if the repo has uncommitted changes; runs the 95 tests.
+3. Per seed: `response`, `all`, then the ablation (`all`, stopped once it has
+   supervised as many tokens as the `response` run).
+4. Prints a summary table, writes `runs/final_<TAG>_checkpoints.sha256` and
+   packs logs and metadata (no checkpoints) into
+   `runs/final_<TAG>_results.tar.gz`.
+
+Settings are fixed inside the script (LR 5e-5, cosine, warmup 3%, grad clip
+1.0, micro-batch 4 × grad-accum 8, eval every 50 updates). Do not change them:
+the LR was chosen at this batch geometry, and the micro-batch size changes
+which data the model sees. (`docs/SFT.md` §11.5 still shows older values.)
+
+## Send back
+
+`runs/final_<TAG>_results.tar.gz` and every `sft_final.pt` listed in
+`runs/final_<TAG>_checkpoints.sha256` (about 1.8 GB each). All models are then
+evaluated on the same GPU (IFEval, our prompt set, the four benchmarks,
+validation loss).
+
+## Expected time
+
+On the RTX 4070: about 165 s per million tokens for `response`, about 193 s
+for `all` (so a 20M-token budget is roughly 55 and 64 minutes, the ablation
+about half). The 3090 will differ; the first run's log shows its real speed.

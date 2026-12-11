@@ -218,6 +218,16 @@ first use, so the WSL system needed `build-essential` and `python3.12-dev`
 (installed 2026-12-11). No Python package changed; training does not use this
 path (`train_sft.py` uses its own chunked loss).
 
+## 2026-12-11: one-command script for the final runs
+
+[`final_runs.sh`](final_runs.sh) with instructions in
+[`FINAL_RUNS.md`](FINAL_RUNS.md): installs, verifies base and data hashes,
+refuses a dirty repo, runs the tests, then `response`, `all` and the
+supervised-matched ablation per seed with the fixed settings, and packs the
+results. Smoke-tested on the RTX 4070 with `BUDGET=200000` (three runs, exit
+0; re-running skipped finished runs); smoke outputs deleted, not part of the
+experiment.
+
 ## Compute so far
 
 | Item | GPU seconds (RTX 4070) |
