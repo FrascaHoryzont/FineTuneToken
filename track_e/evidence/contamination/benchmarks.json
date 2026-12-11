@@ -1,0 +1,28 @@
+{
+ "counts": {
+  "hellaswag": {
+   "items": 10042
+  },
+  "piqa": {
+   "items": 1838
+  },
+  "arc_easy": {
+   "items": 2376,
+   "dolly: exact question": 1
+  },
+  "arc_challenge": {
+   "items": 1172
+  }
+ },
+ "hits": [
+  {
+   "bench": "arc_easy",
+   "index": 1375,
+   "source": "dolly",
+   "exact": true,
+   "shared_13grams": 0,
+   "question": "What is at the center of our solar system?",
+   "example_shared": []
+  }
+ ]
+}

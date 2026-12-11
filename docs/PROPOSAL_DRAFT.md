@@ -286,10 +286,12 @@ Nine pilots consumed about 9M tokens and roughly 0.6 GPU-hours in total.
 1. **Token budget** — what is `--max-sft-tokens` for the reported runs?
    Throughput is known, so this is now a choice, not a blocker. Daniele.
 2. **A second corpus source** — is dolly-15k enough on its own? Frasca.
-3. **Benchmark leakage** — IFEval is checked (13-gram overlap against
-   train/dev/test): one prompt, key 1999, is in `train.jsonl` and was dropped
-   from the subset. Still to check: the four multiple-choice benchmarks and our
-   preregistered prompt set. Frasca.
+3. **Benchmark leakage — checked.** IFEval: one prompt (key 1999) is in
+   `train.jsonl` and was dropped from the subset. Four multiple-choice
+   benchmarks (15,428 items, 13-gram plus exact-question check): one hit,
+   ARC-Easy test item 1375 ("What is at the center of our solar system?") is
+   a Dolly question word for word; disclosed, not removed. Our prompt set: 0
+   overlap. Details in `track_e/LEDGER.md`.
 4. **Preregistered prompt set and rubric** — frozen before any generation is
    inspected. Andreca. (IFEval subset and evaluator: done.)
 5. **Where checkpoint files are submitted**, and how the discussion dates

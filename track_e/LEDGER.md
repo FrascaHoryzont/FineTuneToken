@@ -165,6 +165,59 @@ Protocol and rules: [`prompt_set/PROTOCOL.md`](prompt_set/PROTOCOL.md).
   answers run to the 512-token cap. Expected: the base model does not stop, so
   it fails the length caps. Scores only were read; no answer was read.
 
+## 2026-12-11: retention benchmarks, base model (reproduction)
+
+`scripts/evaluate.py --checkpoint baselines/50b/final_l3_mix.pt --data-dir
+baselines/validation --batch-size 8` (zero-shot, no `--limit`, pinned dataset
+revisions, 0 truncated requests) on the RTX 4070, to check that our setup
+reproduces the course's own scores in `baselines/50b/evaluation.json`.
+
+| Benchmark (metric) | Course (other GPU) | Ours (RTX 4070) | Difference |
+|---|---|---|---|
+| HellaSwag (acc_norm, n=10,042) | 0.3923 | 0.3917 | −0.06 pt |
+| PIQA (acc, n=1,838) | 0.6795 | 0.6779 | −0.16 pt |
+| ARC-Easy (acc, n=2,376) | 0.5838 | 0.5838 | 0 |
+| ARC-Challenge (acc_norm, n=1,172) | 0.2765 | 0.2790 | +0.26 pt |
+
+Every difference is a handful of questions (e.g. 3 of 1,172 on ARC-Challenge)
+and far inside one standard error (0.5–1.3 pt). Same code, data and
+checkpoint, so it comes from GPU numerics. Two consequences: our setup is
+validated, and **all models should be compared on scores from the same GPU**
+(use ours for the base, not the course file, when comparing with tuned models
+evaluated here). Scoring took about 2.5 min.
+
+## 2026-12-11: benchmark contamination check
+
+All items of the four retention benchmarks, at the revisions and splits
+`scripts/evaluate.py` uses (HellaSwag validation 10,042; PIQA validation
+1,838; ARC-Easy test 2,376; ARC-Challenge test 1,172), checked against every
+message of our SFT data (Dolly train/dev/test) and of the oasst2 probe: any
+shared 13-word sequence (question/context plus answer options), or the
+question alone equal to an SFT user message after lower-casing and removing
+punctuation.
+
+Result: **1 hit in 15,428 items.** ARC-Easy test item 1375, "What is at the
+center of our solar system?", is word for word a Dolly user question. A common
+question rather than copied benchmark text, worth 0.04 points on ARC-Easy;
+to be disclosed in the report, not removed (the benchmark stays as the course
+defines it). No 13-gram overlap anywhere; nothing in oasst2. Together with
+the IFEval check (1 prompt, already excluded) and our prompt set (0 overlap,
+one question replaced before freezing), the leakage question in the proposal
+is answered.
+
+## 2026-12-11: validation CE on `val_l2.bin`, base model (reproduction)
+
+`scripts/evaluate_loss.py --checkpoint baselines/50b/final_l3_mix.pt
+--data-dir baselines/validation` (course protocol: 128 × 2048 tokens, full
+vocabulary, bf16, Liger loss) on the RTX 4070: **2.79969** (perplexity 16.44).
+Course value for the 50B checkpoint in `docs/BASELINE.md`: 2.79972. Difference
+−0.00003. Our setup reproduces the course's retention measure.
+
+Environment note: the script's Liger/Triton loss compiles a small C helper on
+first use, so the WSL system needed `build-essential` and `python3.12-dev`
+(installed 2026-12-11). No Python package changed; training does not use this
+path (`train_sft.py` uses its own chunked loss).
+
 ## Compute so far
 
 | Item | GPU seconds (RTX 4070) |
@@ -174,7 +227,8 @@ Protocol and rules: [`prompt_set/PROTOCOL.md`](prompt_set/PROTOCOL.md).
 | Stop check, 3 models | 1,001 |
 | IFEval, base model | 1,009 |
 | Prompt set, base model | 50 |
-| **Total** | **4,471 (about 1.2 GPU-hours)** |
+| Benchmarks, base model (scoring) | ~152 |
+| **Total** | **about 4,620 (about 1.3 GPU-hours)** |
 
 Measured wall time of each step; model loading and startup (a few seconds per
 process) not included.
