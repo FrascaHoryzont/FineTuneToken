@@ -1,0 +1,193 @@
+device: cuda; autocast dtype: torch.bfloat16
+base checkpoint: baselines/50b/final_l3_mix.pt sha256=957249a427b31e4237063cdc70d789551da6971c3da106a27a8c623d043a7898 (manifest 50b/final_l3_mix.pt verified)
+inherited pretraining tokens: 49,999,872,000 (reported separately from SFT tokens)
+parameters: 146,496,016 trainable; context 2048
+train: 13,183 conversations from data/train.jsonl
+dev: 732 conversations from data/dev.jsonl
+loss mode: all
+plan: 1,236 updates of 8 x 4 conversations over 3 epoch(s)
+budget: 6,744,663 non-padding input tokens
+supervised targets: 6,744,663 (100.0% of input tokens)
+peak lr 5.00e-05; cosine decay to 0.00e+00; warmup 3.0%
+step      1/1236  loss 3.2378  lr 1.351e-06  |g| 5.780  tokens 4,743  supervised 4,743
+step     11/1236  loss 2.9773  lr 1.486e-05  |g| 3.841  tokens 59,522  supervised 59,522
+step     21/1236  loss 2.9770  lr 2.838e-05  |g| 2.956  tokens 121,964  supervised 121,964
+  dev assistant-token loss 2.4096 over 66,977 targets
+step     31/1236  loss 2.9406  lr 4.189e-05  |g| 3.793  tokens 174,265  supervised 174,265
+step     41/1236  loss 2.6505  lr 5.000e-05  |g| 3.531  tokens 228,564  supervised 228,564
+  dev assistant-token loss 2.3494 over 66,977 targets
+step     51/1236  loss 2.6402  lr 4.999e-05  |g| 2.981  tokens 279,966  supervised 279,966
+step     61/1236  loss 2.6746  lr 4.995e-05  |g| 2.679  tokens 331,926  supervised 331,926
+step     71/1236  loss 2.5558  lr 4.991e-05  |g| 2.707  tokens 389,171  supervised 389,171
+  dev assistant-token loss 2.3370 over 66,977 targets
+step     81/1236  loss 2.6085  lr 4.984e-05  |g| 2.692  tokens 449,583  supervised 449,583
+step     91/1236  loss 2.2649  lr 4.976e-05  |g| 3.479  tokens 523,377  supervised 523,377
+  dev assistant-token loss 2.3360 over 66,977 targets
+step    101/1236  loss 2.5245  lr 4.966e-05  |g| 3.452  tokens 574,819  supervised 574,819
+step    111/1236  loss 2.6242  lr 4.954e-05  |g| 2.887  tokens 636,818  supervised 636,818
+step    121/1236  loss 2.5233  lr 4.941e-05  |g| 2.949  tokens 686,708  supervised 686,708
+  dev assistant-token loss 2.3181 over 66,977 targets
+step    131/1236  loss 2.4611  lr 4.926e-05  |g| 2.493  tokens 734,401  supervised 734,401
+step    141/1236  loss 2.4566  lr 4.910e-05  |g| 2.505  tokens 797,272  supervised 797,272
+  dev assistant-token loss 2.3165 over 66,977 targets
+step    151/1236  loss 2.4740  lr 4.891e-05  |g| 3.112  tokens 849,811  supervised 849,811
+step    161/1236  loss 2.4016  lr 4.871e-05  |g| 2.096  tokens 911,931  supervised 911,931
+step    171/1236  loss 2.8366  lr 4.850e-05  |g| 3.148  tokens 959,645  supervised 959,645
+  dev assistant-token loss 2.3109 over 66,977 targets
+step    181/1236  loss 2.5366  lr 4.827e-05  |g| 2.669  tokens 1,020,486  supervised 1,020,486
+step    191/1236  loss 2.7413  lr 4.802e-05  |g| 2.206  tokens 1,074,924  supervised 1,074,924
+  dev assistant-token loss 2.3195 over 66,977 targets
+step    201/1236  loss 2.4141  lr 4.775e-05  |g| 3.148  tokens 1,121,375  supervised 1,121,375
+step    211/1236  loss 2.4526  lr 4.748e-05  |g| 3.218  tokens 1,167,277  supervised 1,167,277
+step    221/1236  loss 2.5692  lr 4.718e-05  |g| 3.472  tokens 1,215,287  supervised 1,215,287
+  dev assistant-token loss 2.3083 over 66,977 targets
+step    231/1236  loss 2.5668  lr 4.687e-05  |g| 3.308  tokens 1,268,669  supervised 1,268,669
+step    241/1236  loss 2.4912  lr 4.655e-05  |g| 2.159  tokens 1,320,364  supervised 1,320,364
+  dev assistant-token loss 2.3060 over 66,977 targets
+step    251/1236  loss 2.4878  lr 4.621e-05  |g| 2.774  tokens 1,374,588  supervised 1,374,588
+step    261/1236  loss 2.6164  lr 4.585e-05  |g| 3.902  tokens 1,424,580  supervised 1,424,580
+step    271/1236  loss 2.2598  lr 4.548e-05  |g| 3.755  tokens 1,480,100  supervised 1,480,100
+  dev assistant-token loss 2.3041 over 66,977 targets
+step    281/1236  loss 2.6491  lr 4.510e-05  |g| 2.728  tokens 1,534,516  supervised 1,534,516
+step    291/1236  loss 2.4101  lr 4.471e-05  |g| 2.417  tokens 1,588,609  supervised 1,588,609
+  dev assistant-token loss 2.2977 over 66,977 targets
+step    301/1236  loss 2.6279  lr 4.430e-05  |g| 2.778  tokens 1,634,195  supervised 1,634,195
+step    311/1236  loss 2.5393  lr 4.387e-05  |g| 2.185  tokens 1,683,058  supervised 1,683,058
+step    321/1236  loss 2.4322  lr 4.344e-05  |g| 2.056  tokens 1,736,800  supervised 1,736,800
+  dev assistant-token loss 2.2951 over 66,977 targets
+step    331/1236  loss 2.4758  lr 4.299e-05  |g| 2.500  tokens 1,800,861  supervised 1,800,861
+step    341/1236  loss 2.5389  lr 4.253e-05  |g| 2.443  tokens 1,856,054  supervised 1,856,054
+  dev assistant-token loss 2.2971 over 66,977 targets
+step    351/1236  loss 2.5860  lr 4.205e-05  |g| 2.871  tokens 1,920,606  supervised 1,920,606
+step    361/1236  loss 2.6208  lr 4.157e-05  |g| 2.179  tokens 1,970,845  supervised 1,970,845
+step    371/1236  loss 2.5324  lr 4.107e-05  |g| 2.533  tokens 2,013,283  supervised 2,013,283
+  dev assistant-token loss 2.2948 over 66,977 targets
+step    381/1236  loss 2.4331  lr 4.057e-05  |g| 2.618  tokens 2,072,132  supervised 2,072,132
+step    391/1236  loss 2.5461  lr 4.005e-05  |g| 2.461  tokens 2,124,454  supervised 2,124,454
+  dev assistant-token loss 2.2954 over 66,977 targets
+step    401/1236  loss 2.5346  lr 3.952e-05  |g| 2.528  tokens 2,181,134  supervised 2,181,134
+step    411/1236  loss 2.4882  lr 3.898e-05  |g| 2.114  tokens 2,241,597  supervised 2,241,597
+  epoch 1 complete at update 412
+step    421/1236  loss 2.1358  lr 3.843e-05  |g| 2.702  tokens 2,299,328  supervised 2,299,328
+  dev assistant-token loss 2.2970 over 66,977 targets
+step    431/1236  loss 2.2870  lr 3.788e-05  |g| 2.599  tokens 2,349,214  supervised 2,349,214
+step    441/1236  loss 2.3328  lr 3.731e-05  |g| 2.230  tokens 2,401,714  supervised 2,401,714
+  dev assistant-token loss 2.3012 over 66,977 targets
+step    451/1236  loss 2.0317  lr 3.674e-05  |g| 2.202  tokens 2,459,238  supervised 2,459,238
+step    461/1236  loss 2.3954  lr 3.615e-05  |g| 2.048  tokens 2,511,558  supervised 2,511,558
+step    471/1236  loss 2.2330  lr 3.556e-05  |g| 2.927  tokens 2,572,896  supervised 2,572,896
+  dev assistant-token loss 2.3062 over 66,977 targets
+step    481/1236  loss 2.2382  lr 3.497e-05  |g| 2.565  tokens 2,614,512  supervised 2,614,512
+step    491/1236  loss 2.3859  lr 3.436e-05  |g| 2.372  tokens 2,667,172  supervised 2,667,172
+  dev assistant-token loss 2.3072 over 66,977 targets
+step    501/1236  loss 2.2984  lr 3.375e-05  |g| 2.269  tokens 2,714,604  supervised 2,714,604
+step    511/1236  loss 2.1528  lr 3.314e-05  |g| 2.872  tokens 2,768,526  supervised 2,768,526
+step    521/1236  loss 2.1459  lr 3.251e-05  |g| 2.330  tokens 2,845,006  supervised 2,845,006
+  dev assistant-token loss 2.2979 over 66,977 targets
+step    531/1236  loss 2.1654  lr 3.189e-05  |g| 2.723  tokens 2,898,402  supervised 2,898,402
+step    541/1236  loss 2.3206  lr 3.125e-05  |g| 2.670  tokens 2,943,110  supervised 2,943,110
+  dev assistant-token loss 2.2924 over 66,977 targets
+step    551/1236  loss 2.1296  lr 3.062e-05  |g| 2.362  tokens 3,015,385  supervised 3,015,385
+step    561/1236  loss 2.2157  lr 2.998e-05  |g| 3.189  tokens 3,056,793  supervised 3,056,793
+step    571/1236  loss 2.1958  lr 2.933e-05  |g| 2.319  tokens 3,115,282  supervised 3,115,282
+  dev assistant-token loss 2.3000 over 66,977 targets
+step    581/1236  loss 2.1832  lr 2.869e-05  |g| 2.640  tokens 3,173,578  supervised 3,173,578
+step    591/1236  loss 2.3675  lr 2.804e-05  |g| 2.431  tokens 3,230,018  supervised 3,230,018
+  dev assistant-token loss 2.2960 over 66,977 targets
+step    601/1236  loss 2.1819  lr 2.739e-05  |g| 2.476  tokens 3,283,667  supervised 3,283,667
+step    611/1236  loss 2.3431  lr 2.673e-05  |g| 2.820  tokens 3,332,570  supervised 3,332,570
+step    621/1236  loss 2.2713  lr 2.608e-05  |g| 2.332  tokens 3,396,018  supervised 3,396,018
+  dev assistant-token loss 2.2925 over 66,977 targets
+step    631/1236  loss 2.4906  lr 2.543e-05  |g| 1.960  tokens 3,456,282  supervised 3,456,282
+step    641/1236  loss 2.3604  lr 2.477e-05  |g| 1.983  tokens 3,504,132  supervised 3,504,132
+  dev assistant-token loss 2.2953 over 66,977 targets
+step    651/1236  loss 2.1259  lr 2.412e-05  |g| 2.115  tokens 3,565,205  supervised 3,565,205
+step    661/1236  loss 2.3144  lr 2.346e-05  |g| 2.118  tokens 3,616,931  supervised 3,616,931
+step    671/1236  loss 2.3183  lr 2.281e-05  |g| 2.039  tokens 3,674,269  supervised 3,674,269
+  dev assistant-token loss 2.2988 over 66,977 targets
+step    681/1236  loss 2.2852  lr 2.216e-05  |g| 2.292  tokens 3,732,056  supervised 3,732,056
+step    691/1236  loss 2.5491  lr 2.151e-05  |g| 1.900  tokens 3,792,010  supervised 3,792,010
+  dev assistant-token loss 2.2929 over 66,977 targets
+step    701/1236  loss 2.3170  lr 2.086e-05  |g| 2.524  tokens 3,836,414  supervised 3,836,414
+step    711/1236  loss 2.2889  lr 2.022e-05  |g| 1.836  tokens 3,892,920  supervised 3,892,920
+step    721/1236  loss 2.3254  lr 1.957e-05  |g| 2.619  tokens 3,941,098  supervised 3,941,098
+  dev assistant-token loss 2.2871 over 66,977 targets
+step    731/1236  loss 2.5218  lr 1.894e-05  |g| 2.326  tokens 4,004,433  supervised 4,004,433
+step    741/1236  loss 2.1981  lr 1.830e-05  |g| 2.565  tokens 4,054,199  supervised 4,054,199
+  dev assistant-token loss 2.2849 over 66,977 targets
+step    751/1236  loss 2.3822  lr 1.767e-05  |g| 2.406  tokens 4,110,790  supervised 4,110,790
+step    761/1236  loss 2.1437  lr 1.705e-05  |g| 1.888  tokens 4,156,173  supervised 4,156,173
+step    771/1236  loss 2.1739  lr 1.643e-05  |g| 2.285  tokens 4,207,794  supervised 4,207,794
+  dev assistant-token loss 2.2866 over 66,977 targets
+step    781/1236  loss 2.3780  lr 1.582e-05  |g| 2.451  tokens 4,259,327  supervised 4,259,327
+step    791/1236  loss 2.0037  lr 1.521e-05  |g| 2.275  tokens 4,313,064  supervised 4,313,064
+  dev assistant-token loss 2.2827 over 66,977 targets
+step    801/1236  loss 2.1518  lr 1.461e-05  |g| 2.129  tokens 4,371,588  supervised 4,371,588
+step    811/1236  loss 2.4508  lr 1.402e-05  |g| 2.434  tokens 4,428,338  supervised 4,428,338
+step    821/1236  loss 2.2340  lr 1.344e-05  |g| 2.281  tokens 4,473,343  supervised 4,473,343
+  epoch 2 complete at update 824
+  dev assistant-token loss 2.2832 over 66,977 targets
+step    831/1236  loss 2.3021  lr 1.286e-05  |g| 2.053  tokens 4,534,092  supervised 4,534,092
+step    841/1236  loss 2.2795  lr 1.229e-05  |g| 1.960  tokens 4,579,325  supervised 4,579,325
+  dev assistant-token loss 2.3013 over 66,977 targets
+step    851/1236  loss 2.3173  lr 1.173e-05  |g| 1.832  tokens 4,634,522  supervised 4,634,522
+step    861/1236  loss 1.8359  lr 1.118e-05  |g| 2.109  tokens 4,678,610  supervised 4,678,610
+step    871/1236  loss 2.1213  lr 1.064e-05  |g| 2.515  tokens 4,740,374  supervised 4,740,374
+  dev assistant-token loss 2.3041 over 66,977 targets
+step    881/1236  loss 1.9902  lr 1.011e-05  |g| 2.314  tokens 4,793,501  supervised 4,793,501
+step    891/1236  loss 2.2186  lr 9.589e-06  |g| 2.183  tokens 4,835,225  supervised 4,835,225
+  dev assistant-token loss 2.3046 over 66,977 targets
+step    901/1236  loss 2.1407  lr 9.079e-06  |g| 1.920  tokens 4,892,913  supervised 4,892,913
+step    911/1236  loss 2.1076  lr 8.579e-06  |g| 2.330  tokens 4,950,669  supervised 4,950,669
+step    921/1236  loss 1.9642  lr 8.091e-06  |g| 1.881  tokens 5,008,195  supervised 5,008,195
+  dev assistant-token loss 2.3026 over 66,977 targets
+step    931/1236  loss 2.0743  lr 7.614e-06  |g| 2.509  tokens 5,055,815  supervised 5,055,815
+step    941/1236  loss 2.3246  lr 7.149e-06  |g| 2.489  tokens 5,113,835  supervised 5,113,835
+  dev assistant-token loss 2.3061 over 66,977 targets
+step    951/1236  loss 1.9228  lr 6.697e-06  |g| 1.921  tokens 5,165,335  supervised 5,165,335
+step    961/1236  loss 2.1449  lr 6.257e-06  |g| 1.583  tokens 5,222,936  supervised 5,222,936
+step    971/1236  loss 2.3052  lr 5.830e-06  |g| 2.063  tokens 5,282,065  supervised 5,282,065
+  dev assistant-token loss 2.3048 over 66,977 targets
+step    981/1236  loss 2.0988  lr 5.416e-06  |g| 2.150  tokens 5,333,233  supervised 5,333,233
+step    991/1236  loss 1.8240  lr 5.016e-06  |g| 2.551  tokens 5,391,073  supervised 5,391,073
+  dev assistant-token loss 2.3060 over 66,977 targets
+step   1001/1236  loss 2.0342  lr 4.629e-06  |g| 2.321  tokens 5,439,799  supervised 5,439,799
+step   1011/1236  loss 2.3251  lr 4.257e-06  |g| 2.498  tokens 5,497,728  supervised 5,497,728
+step   1021/1236  loss 2.1534  lr 3.898e-06  |g| 2.134  tokens 5,556,029  supervised 5,556,029
+  dev assistant-token loss 2.3043 over 66,977 targets
+step   1031/1236  loss 2.0471  lr 3.554e-06  |g| 2.359  tokens 5,614,024  supervised 5,614,024
+step   1041/1236  loss 2.0827  lr 3.225e-06  |g| 2.204  tokens 5,662,624  supervised 5,662,624
+  dev assistant-token loss 2.3018 over 66,977 targets
+step   1051/1236  loss 2.4092  lr 2.911e-06  |g| 2.312  tokens 5,718,135  supervised 5,718,135
+step   1061/1236  loss 2.1389  lr 2.611e-06  |g| 2.072  tokens 5,773,365  supervised 5,773,365
+step   1071/1236  loss 2.1067  lr 2.328e-06  |g| 3.097  tokens 5,828,185  supervised 5,828,185
+  dev assistant-token loss 2.3025 over 66,977 targets
+step   1081/1236  loss 1.9695  lr 2.060e-06  |g| 2.756  tokens 5,882,211  supervised 5,882,211
+step   1091/1236  loss 1.9858  lr 1.807e-06  |g| 1.940  tokens 5,956,053  supervised 5,956,053
+  dev assistant-token loss 2.3032 over 66,977 targets
+step   1101/1236  loss 2.1686  lr 1.571e-06  |g| 1.993  tokens 6,003,034  supervised 6,003,034
+step   1111/1236  loss 2.1236  lr 1.350e-06  |g| 2.448  tokens 6,054,336  supervised 6,054,336
+step   1121/1236  loss 2.4934  lr 1.146e-06  |g| 1.858  tokens 6,120,726  supervised 6,120,726
+  dev assistant-token loss 2.3032 over 66,977 targets
+step   1131/1236  loss 2.1105  lr 9.581e-07  |g| 2.230  tokens 6,175,134  supervised 6,175,134
+step   1141/1236  loss 1.9697  lr 7.867e-07  |g| 2.116  tokens 6,241,503  supervised 6,241,503
+  dev assistant-token loss 2.3026 over 66,977 targets
+step   1151/1236  loss 1.9697  lr 6.320e-07  |g| 2.200  tokens 6,283,182  supervised 6,283,182
+step   1161/1236  loss 2.2394  lr 4.940e-07  |g| 2.256  tokens 6,332,709  supervised 6,332,709
+step   1171/1236  loss 2.2472  lr 3.729e-07  |g| 3.347  tokens 6,386,004  supervised 6,386,004
+  dev assistant-token loss 2.3029 over 66,977 targets
+step   1181/1236  loss 2.3222  lr 2.686e-07  |g| 1.486  tokens 6,447,740  supervised 6,447,740
+step   1191/1236  loss 2.1588  lr 1.814e-07  |g| 1.970  tokens 6,505,547  supervised 6,505,547
+  dev assistant-token loss 2.3024 over 66,977 targets
+step   1201/1236  loss 2.3963  lr 1.111e-07  |g| 2.119  tokens 6,555,964  supervised 6,555,964
+step   1211/1236  loss 2.2880  lr 5.799e-08  |g| 1.603  tokens 6,609,386  supervised 6,609,386
+step   1221/1236  loss 2.1104  lr 2.197e-08  |g| 2.317  tokens 6,665,631  supervised 6,665,631
+  dev assistant-token loss 2.3023 over 66,977 targets
+step   1231/1236  loss 2.1535  lr 3.089e-09  |g| 1.925  tokens 6,717,757  supervised 6,717,757
+step   1236/1236  loss 1.9978  lr 8.582e-11  |g| 2.155  tokens 6,744,663  supervised 6,744,663
+  epoch 3 complete at update 1236
+  dev assistant-token loss 2.3022 over 66,977 targets
+
+saved runs/budget_all_3ep/sft_final.pt
+wrote runs/budget_all_3ep/run_meta.json
+tokens_processed 6,744,663  tokens_supervised 6,744,663  in 1427.6s

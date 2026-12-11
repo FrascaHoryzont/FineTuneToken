@@ -1,0 +1,13 @@
+{
+ "checkpoint": "baselines/50b/final_l3_mix.pt",
+ "checkpoint_sha256": "957249a427b31e4237063cdc70d789551da6971c3da106a27a8c623d043a7898",
+ "dev_loss": 2.6441161893856022,
+ "dev_supervised_targets": 66977,
+ "micro_batch_size": 4,
+ "dtype": "torch.bfloat16",
+ "device": "cuda",
+ "seconds": 6.008835635000004,
+ "git_commit": "87c7ed3e784bde0597b790e6751f504221394f5b",
+ "git_dirty": false,
+ "torch": "2.8.0+cu128"
+}

@@ -1,0 +1,35 @@
+{
+ "prompts_file": "runs/stopcheck/dev_prompts_100.jsonl",
+ "n": 100,
+ "sample_seed": 1337,
+ "max_new_tokens": 512,
+ "decoding": "greedy, chat.py defaults",
+ "reference_tokens_median": 47.0,
+ "reference_over_512": 3,
+ "models": {
+  "base": {
+   "assistant_end": 0,
+   "bos": 11,
+   "length": 89,
+   "context_limit": 0,
+   "generated_tokens_median": 512.0,
+   "generated_tokens_mean": 464.6
+  },
+  "response_lr5e-5": {
+   "assistant_end": 90,
+   "bos": 0,
+   "length": 10,
+   "context_limit": 0,
+   "generated_tokens_median": 30.0,
+   "generated_tokens_mean": 90.8
+  },
+  "all_lr5e-5": {
+   "assistant_end": 84,
+   "bos": 0,
+   "length": 16,
+   "context_limit": 0,
+   "generated_tokens_median": 36.5,
+   "generated_tokens_mean": 116
+  }
+ }
+}

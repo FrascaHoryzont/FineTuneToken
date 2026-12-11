@@ -1,0 +1,61 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Generating train split: 0 examples [00:00, ? examples/s]
+Generating train split: 16113 examples [00:00, 1817328.72 examples/s]
+Generating validation split: 0 examples [00:00, ? examples/s]
+Generating validation split: 1838 examples [00:00, 827959.48 examples/s]
+Generating test split: 0 examples [00:00, ? examples/s]
+Generating test split: 3084 examples [00:00, 1306457.28 examples/s]
+Overwriting default num_fewshot of hellaswag from None to 0
+Overwriting default num_fewshot of piqa from None to 0
+Overwriting default num_fewshot of arc_easy from None to 0
+Overwriting default num_fewshot of arc_challenge from None to 0
+{
+  "checkpoint": "baselines/50b/final_l3_mix.pt",
+  "step": 305175,
+  "zero_shot": true,
+  "limit": null,
+  "dataset_revisions": {
+    "Rowan/hellaswag": "218ec52e09a7e7462a5400043bb9a69a41d06b76",
+    "baber/piqa": "142f6d7367fd9877f0fb3b5734ea6a545f54cdd1",
+    "allenai/ai2_arc": "210d026faf9955653af8916fad021475a3f00453"
+  },
+  "truncated_requests": 0,
+  "results": {
+    "hellaswag": {
+      "name": "hellaswag",
+      "alias": "hellaswag",
+      "sample_len": 10042,
+      "acc,none": 0.33041226847241584,
+      "acc_stderr,none": 0.004694002781939281,
+      "acc_norm,none": 0.39165504879506075,
+      "acc_norm_stderr,none": 0.004871226629346521
+    },
+    "piqa": {
+      "name": "piqa",
+      "alias": "piqa",
+      "sample_len": 1838,
+      "acc,none": 0.6779107725788901,
+      "acc_stderr,none": 0.010902341695103377,
+      "acc_norm,none": 0.6643090315560392,
+      "acc_norm_stderr,none": 0.011017938116656379
+    },
+    "arc_easy": {
+      "name": "arc_easy",
+      "alias": "arc_easy",
+      "sample_len": 2376,
+      "acc,none": 0.5837542087542088,
+      "acc_stderr,none": 0.010114819404500796,
+      "acc_norm,none": 0.523989898989899,
+      "acc_norm_stderr,none": 0.010247967392742701
+    },
+    "arc_challenge": {
+      "name": "arc_challenge",
+      "alias": "arc_challenge",
+      "sample_len": 1172,
+      "acc,none": 0.2619453924914676,
+      "acc_stderr,none": 0.012849054826857987,
+      "acc_norm,none": 0.2790102389078498,
+      "acc_norm_stderr,none": 0.013106784883601296
+    }
+  }
+}

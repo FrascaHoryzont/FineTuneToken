@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "generated_utc": "2026-12-09T15:46:41.881376+00:00",
+  "model": {
+    "checkpoint": "baselines/50b/final_l3_mix.pt",
+    "checkpoint_sha256": "957249a427b31e4237063cdc70d789551da6971c3da106a27a8c623d043a7898",
+    "step": 305175,
+    "stage": "pretrain",
+    "sft": null
+  },
+  "decoding": {
+    "strategy": "greedy",
+    "temperature": 0.0,
+    "top_k": 0,
+    "top_p": 1.0,
+    "max_new_tokens": 512,
+    "stop_token_ids": [
+      32763,
+      32759
+    ],
+    "stop_tokens": [
+      "<|assistant_end|>",
+      "<|bos|>"
+    ],
+    "context_limit": 2048,
+    "seed": 1337,
+    "template": "sft.py (docs/SFT.md \u00a72)"
+  },
+  "prompts_file": "/home/andre/FineTuneToken/runs/stopcheck/dev_prompts_100.jsonl",
+  "prompts": 100,
+  "output_file": "/home/andre/FineTuneToken/runs/stopcheck/base.jsonl",
+  "batch_size": 16,
+  "device": "cuda",
+  "precision": "torch.bfloat16",
+  "torch_version": "2.8.0+cu128",
+  "seconds": 579.500869153,
+  "generated_tokens": 46459,
+  "stop_reasons": {
+    "stop_token": 11,
+    "length": 89,
+    "context_limit": 0
+  }
+}

@@ -1,0 +1,43 @@
+device: cuda; autocast dtype: torch.bfloat16
+base checkpoint: baselines/50b/final_l3_mix.pt sha256=957249a427b31e4237063cdc70d789551da6971c3da106a27a8c623d043a7898 (manifest 50b/final_l3_mix.pt verified)
+inherited pretraining tokens: 49,999,872,000 (reported separately from SFT tokens)
+parameters: 146,496,016 trainable; context 2048
+train: 13,183 conversations from data/train.jsonl
+dev: 732 conversations from data/dev.jsonl
+loss mode: all
+plan: 178 updates of 8 x 4 conversations over 1 epoch(s)
+budget: 1,003,057 non-padding input tokens (requested 1,000,000)
+supervised targets: 1,003,057 (100.0% of input tokens)
+peak lr 1.00e-04; cosine decay to 0.00e+00; warmup 3.0%
+step      1/178  loss 3.2378  lr 2.000e-05  |g| 5.780  tokens 4,743  supervised 4,743
+step     11/178  loss 2.6864  lr 9.979e-05  |g| 3.364  tokens 59,522  supervised 59,522
+step     21/178  loss 2.9297  lr 9.816e-05  |g| 2.921  tokens 121,964  supervised 121,964
+  dev assistant-token loss 2.4466 over 66,977 targets
+step     31/178  loss 2.9414  lr 9.494e-05  |g| 2.929  tokens 174,265  supervised 174,265
+step     41/178  loss 2.6791  lr 9.024e-05  |g| 4.225  tokens 228,564  supervised 228,564
+  dev assistant-token loss 2.3922 over 66,977 targets
+step     51/178  loss 2.6607  lr 8.421e-05  |g| 2.504  tokens 279,966  supervised 279,966
+step     61/178  loss 2.6948  lr 7.707e-05  |g| 2.474  tokens 331,926  supervised 331,926
+step     71/178  loss 2.5844  lr 6.903e-05  |g| 2.636  tokens 389,171  supervised 389,171
+  dev assistant-token loss 2.3725 over 66,977 targets
+step     81/178  loss 2.6352  lr 6.037e-05  |g| 2.662  tokens 449,583  supervised 449,583
+step     91/178  loss 2.2617  lr 5.136e-05  |g| 2.707  tokens 523,377  supervised 523,377
+  dev assistant-token loss 2.3550 over 66,977 targets
+step    101/178  loss 2.5509  lr 4.231e-05  |g| 3.268  tokens 574,819  supervised 574,819
+step    111/178  loss 2.6285  lr 3.352e-05  |g| 2.677  tokens 636,818  supervised 636,818
+step    121/178  loss 2.5372  lr 2.526e-05  |g| 2.933  tokens 686,708  supervised 686,708
+  dev assistant-token loss 2.3260 over 66,977 targets
+step    131/178  loss 2.4507  lr 1.782e-05  |g| 2.275  tokens 734,401  supervised 734,401
+step    141/178  loss 2.4485  lr 1.144e-05  |g| 2.539  tokens 797,272  supervised 797,272
+  dev assistant-token loss 2.3117 over 66,977 targets
+step    151/178  loss 2.4565  lr 6.325e-06  |g| 2.906  tokens 849,811  supervised 849,811
+step    161/178  loss 2.4021  lr 2.647e-06  |g| 1.941  tokens 911,931  supervised 911,931
+step    171/178  loss 2.8247  lr 5.267e-07  |g| 2.641  tokens 959,645  supervised 959,645
+  dev assistant-token loss 2.3086 over 66,977 targets
+step    178/178  loss 2.4439  lr 8.244e-09  |g| 1.988  tokens 1,003,057  supervised 1,003,057
+  epoch 1 complete at update 178
+  dev assistant-token loss 2.3082 over 66,977 targets
+
+saved runs/sweep_all_lr1e-4/sft_final.pt
+wrote runs/sweep_all_lr1e-4/run_meta.json
+tokens_processed 1,003,057  tokens_supervised 1,003,057  in 191.4s
