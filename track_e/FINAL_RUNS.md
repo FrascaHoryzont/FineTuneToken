@@ -5,14 +5,24 @@ end on the RTX 4070 with a tiny budget (2026-12-11).
 
 ## Machine
 
-Linux x86_64, Python 3.12 (with `venv`), an NVIDIA GPU with at least 12 GB
-(micro-batch 4 peaks at about 11 GiB), and **at least 40 GB of free disk**
-(base checkpoint 1.4 GB, environment about 10 GB, about 1.8 GB per finished
-run plus a rolling `latest.pt`).
+When renting on Vast.ai, pick:
+
+- an **Ubuntu** image (24.04 is easiest: it already has Python 3.12);
+- a driver with **CUDA 12.8 or newer** (the pinned PyTorch build needs it;
+  the script stops early with a clear message otherwise);
+- an NVIDIA GPU with at least 12 GB (micro-batch 4 peaks at about 11 GiB);
+- **at least 40 GB of free disk** (base checkpoint 1.4 GB, environment about
+  10 GB, about 1.8 GB per finished run plus a rolling `latest.pt`).
+
+Nothing else needs to be installed by hand: if Python 3.12 (with `venv` and
+headers), a C compiler or git are missing, the script installs them with
+`apt` (using the deadsnakes repository on Ubuntu 22.04). It needs root, which
+is the default on Vast.ai, or `sudo`.
 
 ## Run
 
 ```bash
+apt-get update && apt-get install -y git tmux   # only if they are missing
 git clone https://github.com/FrascaHoryzont/FineTuneToken.git
 cd FineTuneToken
 git checkout track-e-sft
@@ -31,7 +41,8 @@ skipped, an interrupted run starts over.
 
 ## What it does
 
-1. Installs the environment if missing, downloads and verifies the base
+1. Installs missing system packages (Python 3.12, compiler, git), checks the
+   CUDA version, installs the Python environment if missing, downloads and verifies the base
    checkpoint, builds and verifies the data (same hashes as every pilot).
 2. Refuses to start if the repo has uncommitted changes; runs the 95 tests.
 3. Per seed: `response`, `all`, then the ablation (`all`, stopped once it has

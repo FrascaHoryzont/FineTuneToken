@@ -42,6 +42,41 @@ mkdir -p runs
 exec > >(tee -a "$LOG") 2>&1
 say() { echo "[$(date -Is)] $*"; }
 
+say "== 0. system packages"
+# A rented GPU box may lack Python 3.12 (e.g. Ubuntu 22.04 ships 3.10) or a C
+# compiler. Install what is missing with apt; skip entirely when all is there.
+need=()
+command -v python3.12 >/dev/null || need+=(python3.12)
+python3.12 -c 'import ensurepip' 2>/dev/null || need+=(python3.12-venv)
+[ -f /usr/include/python3.12/Python.h ] || need+=(python3.12-dev)
+command -v gcc >/dev/null || need+=(build-essential)
+command -v git >/dev/null || need+=(git)
+if [ ${#need[@]} -gt 0 ]; then
+  say "installing: ${need[*]}"
+  command -v apt-get >/dev/null || { say "no apt-get here: install ${need[*]} by hand, then re-run"; exit 1; }
+  SUDO=""; [ "$(id -u)" = 0 ] || SUDO=sudo
+  export DEBIAN_FRONTEND=noninteractive
+  $SUDO apt-get update
+  if ! apt-cache show python3.12 >/dev/null 2>&1; then   # not in this release: use deadsnakes
+    $SUDO apt-get install -y software-properties-common
+    $SUDO add-apt-repository -y ppa:deadsnakes/ppa
+    $SUDO apt-get update
+  fi
+  $SUDO apt-get install -y "${need[@]}"
+else
+  say "nothing to install"
+fi
+# The pinned torch build is CUDA 12.8: the driver must support at least that.
+# Older drivers print "CUDA Version: X.Y", newer ones "CUDA UMD Version: X.Y".
+cuda=$(nvidia-smi | sed -n 's/.*CUDA \(UMD \)\{0,1\}Version: *\([0-9][0-9]*\.[0-9][0-9]*\).*/\2/p' | head -1)
+if [ -z "$cuda" ]; then
+  say "could not read the CUDA version from nvidia-smi; continuing (step 1 checks the GPU)"
+elif python3.12 -c "import sys; sys.exit(0 if tuple(map(int,'$cuda'.split('.')))>=(12,8) else 1)"; then
+  say "driver supports CUDA $cuda"
+else
+  say "this machine's driver supports CUDA $cuda; choose one with CUDA >= 12.8"; exit 1
+fi
+
 say "== 1. environment"
 [ -d .venv ] || bash scripts/install.sh
 source .venv/bin/activate
