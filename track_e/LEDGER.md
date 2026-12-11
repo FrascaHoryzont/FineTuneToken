@@ -228,6 +228,42 @@ results. Smoke-tested on the RTX 4070 with `BUDGET=200000` (three runs, exit
 0; re-running skipped finished runs); smoke outputs deleted, not part of the
 experiment.
 
+## 2026-12-11: budget pilot (rule written before running)
+
+Question: how many tokens for the final runs? Pilot on the RTX 4070:
+`response` and `all`, `--epochs 3` (3 × 2,248,221 tokens), LR 5e-5,
+micro-batch 4 × grad-accum 8, seed 1337, dev loss every 25 updates
+(`runs/budget_response_3ep`, `runs/budget_all_3ep`).
+
+**Rule, fixed before the runs:** at each evaluation take the mean dev loss of
+the two arms (same updates, same batches); budget = `tokens_processed` at the
+lowest mean, rounded to the nearest half epoch (1,124,111 tokens); if the mean
+is still falling at the end, budget = 3 epochs. Averaging the arms keeps the
+choice from favouring either. Caveat: both runs use a 3-epoch cosine schedule,
+so an intermediate point is not identical to a shorter run that decays to zero
+there; the rule uses the curve as an approximation.
+
+**Result** (both exit 0, git clean, 1,236 updates, 6,744,663 tokens each;
+wall 1,151 s `response`, 1,428 s `all`, with dev evaluated every 25 updates):
+
+| Epochs | `response` dev | `all` dev | Mean |
+|---|---|---|---|
+| 0.06 | 2.3998 | 2.4096 | 2.4047 |
+| 0.55 | 2.3224 | 2.3083 | 2.3153 |
+| 1.03 | 2.3205 | 2.2970 | 2.3087 |
+| 1.52 | 2.3209 | 2.2925 | 2.3067 |
+| **1.94** (lowest) | **2.3082** | **2.2827** | **2.2955** |
+| 2.23 | 2.3438 | 2.3026 | 2.3232 |
+| 3.00 | 2.3486 | 2.3022 | 2.3254 |
+
+Both arms reach their own minimum at the same point (1.94 epochs, update
+800); in the third epoch dev loss rises in both (overfitting on a third pass
+over the same 13k conversations). Rule applied: 4,366,422 tokens rounded to
+the nearest half epoch → **budget = 2 epochs = 4,496,442 tokens** (proposed
+to the team). Dev-only decision; no test data used. Observation, not a
+result: at equal tokens `all` has the lower dev assistant-token loss
+throughout this pilot.
+
 ## Compute so far
 
 | Item | GPU seconds (RTX 4070) |
@@ -238,7 +274,8 @@ experiment.
 | IFEval, base model | 1,009 |
 | Prompt set, base model | 50 |
 | Benchmarks, base model (scoring) | ~152 |
-| **Total** | **about 4,620 (about 1.3 GPU-hours)** |
+| Budget pilot, 2 runs × 3 epochs | 2,579 |
+| **Total** | **about 7,200 (about 2.0 GPU-hours)** |
 
 Measured wall time of each step; model loading and startup (a few seconds per
 process) not included.

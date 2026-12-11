@@ -17,10 +17,12 @@ git clone https://github.com/FrascaHoryzont/FineTuneToken.git
 cd FineTuneToken
 git checkout track-e-sft
 tmux                                     # so the runs survive an SSH disconnect
-BUDGET=20000000 bash track_e/final_runs.sh
+BUDGET=4496442 bash track_e/final_runs.sh
 ```
 
-`BUDGET` is the agreed number of tokens per run (20000000 is only an example).
+`BUDGET` is the number of tokens per run. 4496442 = 2 epochs of the training
+set, chosen by the budget pilot on dev (see `LEDGER.md`); use it unless the
+team agrees otherwise.
 Optional: `SEEDS="1337 1338 1339"` for the extra seeds, `TAG=4070` when running
 on another machine (default `3090`), `ABLATION=0` to skip the ablation.
 
@@ -53,5 +55,5 @@ validation loss).
 ## Expected time
 
 On the RTX 4070: about 165 s per million tokens for `response`, about 193 s
-for `all` (so a 20M-token budget is roughly 55 and 64 minutes, the ablation
-about half). The 3090 will differ; the first run's log shows its real speed.
+for `all`, so with the 2-epoch budget roughly 13 and 15 minutes, and about 7
+for the ablation (a bit more with the dev evaluations). The 3090 will differ; the first run's log shows its real speed.
