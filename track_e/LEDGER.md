@@ -147,6 +147,24 @@ per-type comparisons against the base must keep answer length in mind.
 Proposal to the team: evaluate every model on this same GPU, so greedy bf16
 decoding does not differ by hardware.
 
+## 2026-12-11: own prompt set frozen; base model
+
+Protocol and rules: [`prompt_set/PROTOCOL.md`](prompt_set/PROTOCOL.md).
+
+- 28 prompts, 7 categories of 4, fully automatic scoring (each prompt: a
+  correctness check plus a length cap; passes only if every check passes).
+  Approved by the whole team **before any model was run on it**; frozen as
+  `track_e/prompt_set/prompts.jsonl`, sha256 `fe06d624…deb16`, byte-identical
+  to the approved draft. The scorer refuses any other file.
+- Before freezing: open-ended rewrite tasks replaced (many correct wordings);
+  rules checked against ~60 alternative correct answers and against hedged
+  answers; 0 overlap with the SFT data (one question, "capital of France", was
+  in train.jsonl word for word and was replaced).
+- Base model (`run_prompt_set.sh base`, RTX 4070, 50 s): **0 / 28 prompts
+  passed**, 26.2% of individual checks, median answer 351 words, 24 of 28
+  answers run to the 512-token cap. Expected: the base model does not stop, so
+  it fails the length caps. Scores only were read; no answer was read.
+
 ## Compute so far
 
 | Item | GPU seconds (RTX 4070) |
@@ -155,7 +173,8 @@ decoding does not differ by hardware.
 | Base dev loss | 6 |
 | Stop check, 3 models | 1,001 |
 | IFEval, base model | 1,009 |
-| **Total** | **4,421 (about 1.2 GPU-hours)** |
+| Prompt set, base model | 50 |
+| **Total** | **4,471 (about 1.2 GPU-hours)** |
 
 Measured wall time of each step; model loading and startup (a few seconds per
 process) not included.
