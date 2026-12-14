@@ -264,6 +264,40 @@ to the team). Dev-only decision; no test data used. Observation, not a
 result: at equal tokens `all` has the lower dev assistant-token loss
 throughout this pilot.
 
+## 2026-12-14: oasst2 mechanism experiment, data and budget pilot (rule written before running)
+
+Purpose: test the mechanism. On Dolly the assistant answer is ~48% of the
+tokens; on oasst2 it is ~88%, so `response` and `all` supervise almost the
+same tokens. If the advantage of `response` comes from not supervising user
+tokens, the response−all gap should be smaller on oasst2. Separate from the
+main result; decided after the main runs were seen (disclosed as such).
+
+Data: `track_e/oasst2/build_data.py` (OpenAssistant/oasst2 @ `179dd21f`,
+Apache-2.0; English, top-1 ranked path, quality filters, fits 2048, MinHash
+dedup inside oasst2 and against Dolly, no IFEval / prompt-set overlap; split
+90/5/5, seed 1337): train 4,782 / dev 266 / test 266 conversations, hashes
+frozen in the script, rebuild byte-identical, `sft.py validate` clean.
+
+Budget pilot on the RTX 4070, **rule fixed before running, identical to
+Dolly's**: `response` and `all`, `--epochs 3`, LR 5e-5 (Dolly's value, not
+re-swept: a disclosed limitation), micro-batch 4 × grad-accum 8, seed 1337,
+dev loss every 25 updates; budget = `tokens_processed` at the lowest mean dev
+loss of the two arms, rounded to the nearest half epoch; 3 epochs if still
+falling.
+
+**Result** (both exit 0, git clean, 448 updates, 6,108,700 tokens each; one
+epoch = 2,037,279 tokens; `response` supervises 88% of them): both arms reach
+their own lowest dev loss at 2.00 epochs (update 300; mean 1.9238, `response`
+1.9249, `all` 1.9227), then it rises slightly. Rule → **oasst2 budget = 2
+epochs = 4,074,558 tokens**, the same number of epochs as on Dolly. As
+expected, the two arms are much closer on oasst2 dev (0.002 apart) than on
+Dolly dev (0.026). Runs: `runs/oasst2_budget_*_3ep`.
+
+Final oasst2 runs and their evaluation are packaged in
+[`extra_runs.sh`](extra_runs.sh) (instructions in
+[`EXTRA_RUNS.md`](EXTRA_RUNS.md)), together with the Dolly test-split loss of
+every final model.
+
 ## Compute so far
 
 | Item | GPU seconds (RTX 4070) |
@@ -275,7 +309,12 @@ throughout this pilot.
 | Prompt set, base model | 50 |
 | Benchmarks, base model (scoring) | ~152 |
 | Budget pilot, 2 runs × 3 epochs | 2,579 |
-| **Total** | **about 7,200 (about 2.0 GPU-hours)** |
+| oasst2 budget pilot, 2 runs × 3 epochs | 1,420 |
+| **Total** | **about 8,600 (about 2.4 GPU-hours)** |
+
+Not counted: script smoke tests (tiny budgets, outputs deleted), and the
+final runs on A100 and RTX 3090 (Daniele's machines; their wall times are in
+each run's `run_meta.json`).
 
 Measured wall time of each step; model loading and startup (a few seconds per
 process) not included.

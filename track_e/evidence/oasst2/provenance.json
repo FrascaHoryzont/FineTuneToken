@@ -1,0 +1,34 @@
+{
+  "dataset": "OpenAssistant/oasst2",
+  "revision": "179dd21fc55192153d94adb0e0ce8f69e222bf75",
+  "file": "2023-11-05_oasst2_ready.trees.jsonl.gz",
+  "file_sha256": "7a886a16ccfc1173c4f00a6897523e3c95b2785a86ee44a18a98f4f2807ee29b",
+  "licence": "apache-2.0",
+  "human_written": true,
+  "teacher_model": null,
+  "path": "top-1 ranked assistant reply at every turn",
+  "filters": {
+    "flags_max": 0.5,
+    "fails_task_max": 0.5,
+    "quality_min": 0.3,
+    "toxicity_max": 0.5
+  },
+  "counts": {
+    "trees": 13854,
+    "english_roots": 5401,
+    "extracted": 5317,
+    "near_duplicates_removed": 2,
+    "contaminated_removed": 1
+  },
+  "split_seed": 1337,
+  "split_sizes": {
+    "dev": 266,
+    "test": 266,
+    "train": 4782
+  },
+  "sha256": {
+    "dev": "2a67fd5e0ccecbc078a29163646249c4a1e12bc8fef6a0a49a5b9549d776524c",
+    "test": "6383195e8eb2bd9366edbb8fab980b5a9ff6a55d72d1430bf2d697765af08719",
+    "train": "cbfb6c4061942797b8df0cea53673c35a04545a6fb7b8bd4bd252a07c78c63bf"
+  }
+}
