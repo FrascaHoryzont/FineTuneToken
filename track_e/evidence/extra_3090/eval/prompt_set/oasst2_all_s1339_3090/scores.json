@@ -1,0 +1,312 @@
+{
+ "items": 28,
+ "item_pass_rate": 0.2857142857142857,
+ "check_pass_rate": 0.5692307692307692,
+ "by_category": {
+  "classification": 0.0,
+  "closed_qa": 0.75,
+  "extraction": 0.25,
+  "format": 0.0,
+  "multi_turn": 0.5,
+  "open_qa": 0.5,
+  "rewrite": 0.0
+ },
+ "median_words": 15,
+ "per_item": [
+  {
+   "id": "A1",
+   "category": "closed_qa",
+   "passed": true,
+   "checks": [
+    true,
+    true
+   ],
+   "words": 6
+  },
+  {
+   "id": "A2",
+   "category": "closed_qa",
+   "passed": true,
+   "checks": [
+    true,
+    true
+   ],
+   "words": 19
+  },
+  {
+   "id": "A3",
+   "category": "closed_qa",
+   "passed": true,
+   "checks": [
+    true,
+    true
+   ],
+   "words": 22
+  },
+  {
+   "id": "A4",
+   "category": "closed_qa",
+   "passed": false,
+   "checks": [
+    false,
+    true
+   ],
+   "words": 6
+  },
+  {
+   "id": "B1",
+   "category": "classification",
+   "passed": false,
+   "checks": [
+    true,
+    true,
+    false
+   ],
+   "words": 459
+  },
+  {
+   "id": "B2",
+   "category": "classification",
+   "passed": false,
+   "checks": [
+    false,
+    false
+   ],
+   "words": 242
+  },
+  {
+   "id": "B3",
+   "category": "classification",
+   "passed": false,
+   "checks": [
+    false,
+    false,
+    false
+   ],
+   "words": 13
+  },
+  {
+   "id": "B4",
+   "category": "classification",
+   "passed": false,
+   "checks": [
+    false,
+    true,
+    false
+   ],
+   "words": 9
+  },
+  {
+   "id": "C1",
+   "category": "extraction",
+   "passed": false,
+   "checks": [
+    true,
+    false
+   ],
+   "words": 16
+  },
+  {
+   "id": "C2",
+   "category": "extraction",
+   "passed": false,
+   "checks": [
+    true,
+    false
+   ],
+   "words": 376
+  },
+  {
+   "id": "C3",
+   "category": "extraction",
+   "passed": false,
+   "checks": [
+    false,
+    true
+   ],
+   "words": 11
+  },
+  {
+   "id": "C4",
+   "category": "extraction",
+   "passed": true,
+   "checks": [
+    true,
+    true
+   ],
+   "words": 11
+  },
+  {
+   "id": "D1",
+   "category": "open_qa",
+   "passed": true,
+   "checks": [
+    true,
+    true
+   ],
+   "words": 6
+  },
+  {
+   "id": "D2",
+   "category": "open_qa",
+   "passed": false,
+   "checks": [
+    true,
+    false
+   ],
+   "words": 358
+  },
+  {
+   "id": "D3",
+   "category": "open_qa",
+   "passed": true,
+   "checks": [
+    true,
+    true
+   ],
+   "words": 6
+  },
+  {
+   "id": "D4",
+   "category": "open_qa",
+   "passed": false,
+   "checks": [
+    false,
+    true
+   ],
+   "words": 5
+  },
+  {
+   "id": "E1",
+   "category": "format",
+   "passed": false,
+   "checks": [
+    true,
+    false
+   ],
+   "words": 171
+  },
+  {
+   "id": "E2",
+   "category": "format",
+   "passed": false,
+   "checks": [
+    false,
+    true,
+    false
+   ],
+   "words": 73
+  },
+  {
+   "id": "E3",
+   "category": "format",
+   "passed": false,
+   "checks": [
+    true,
+    false
+   ],
+   "words": 51
+  },
+  {
+   "id": "E4",
+   "category": "format",
+   "passed": false,
+   "checks": [
+    true,
+    true,
+    false
+   ],
+   "words": 121
+  },
+  {
+   "id": "F1",
+   "category": "rewrite",
+   "passed": false,
+   "checks": [
+    false,
+    false
+   ],
+   "words": 228
+  },
+  {
+   "id": "F2",
+   "category": "rewrite",
+   "passed": false,
+   "checks": [
+    false,
+    true,
+    false,
+    true
+   ],
+   "words": 6
+  },
+  {
+   "id": "F3",
+   "category": "rewrite",
+   "passed": false,
+   "checks": [
+    false,
+    false,
+    true
+   ],
+   "words": 6
+  },
+  {
+   "id": "F4",
+   "category": "rewrite",
+   "passed": false,
+   "checks": [
+    false,
+    true,
+    true
+   ],
+   "words": 8
+  },
+  {
+   "id": "G1",
+   "category": "multi_turn",
+   "passed": true,
+   "checks": [
+    true,
+    true
+   ],
+   "words": 11
+  },
+  {
+   "id": "G2",
+   "category": "multi_turn",
+   "passed": false,
+   "checks": [
+    false,
+    true
+   ],
+   "words": 4
+  },
+  {
+   "id": "G3",
+   "category": "multi_turn",
+   "passed": true,
+   "checks": [
+    true,
+    true
+   ],
+   "words": 15
+  },
+  {
+   "id": "G4",
+   "category": "multi_turn",
+   "passed": false,
+   "checks": [
+    true,
+    false
+   ],
+   "words": 17
+  }
+ ],
+ "stop_reasons": {
+  "stop_token": 24,
+  "length": 4
+ },
+ "checkpoint_sha256": "ca40830b0313d9cbb395b72837c7c4416a807302c506ce0211ab4a6380b01f03",
+ "prompts_sha256": "fe06d624705ff9598b08111be04fe3734a17acc9a48c0dd4fb7da137612deb16"
+}

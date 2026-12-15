@@ -298,6 +298,85 @@ Final oasst2 runs and their evaluation are packaged in
 [`EXTRA_RUNS.md`](EXTRA_RUNS.md)), together with the Dolly test-split loss of
 every final model.
 
+## 2026-12-12: final runs on A100 (Daniele)
+
+`final_runs.sh` unchanged at commit `06e3814`, run through a small Modal
+wrapper (`track_e/scripts/final_runs_modal.py`, to be committed by Daniele),
+`BUDGET=4496442`, seeds 1337 (A100-SXM4-80GB) and 1338/1339 (A100-SXM4-40GB),
+`TAG=a100`. All 9 runs exit 0, git clean, 95 tests passed; the `response`
+runs supervise 2,157,506 tokens and the ablation stops at that many. All
+models evaluated on the A100 too (base included). Planned on a 3090; the
+A100 set was first meant as a trial, then kept as a full replica.
+Evidence: [`evidence/final_a100/`](evidence/final_a100/) (readable JSON plus
+the original packages in `archive/`, generated answers included).
+
+## 2026-12-13: final runs on RTX 3090 (Daniele)
+
+Same script, commit and settings, `TAG=3090`, all on one RTX 3090; all 9
+runs exit 0, git clean, tests passed; evaluated on the same 3090. Evidence:
+[`evidence/final_3090/`](evidence/final_3090/).
+
+Every per-model number, paired difference and McNemar test is in
+[`RESULTS.md`](RESULTS.md), generated from the evidence by
+`scripts/summarise_results.py`. Headline (3090, mean of 3 seeds; A100 within
+about a point):
+
+| | Base | response | all | ablation |
+|---|---|---|---|---|
+| IFEval prompt-level strict | 20.19 | 10.60 | 9.52 | 10.54 |
+| Prompt set (/28) | 0 | 11.0 | 9.3 | 10.0 |
+| 4-benchmark average | 48.30 | 49.26 | 49.01 | 48.46 |
+| `val_l2` CE | 2.799 | 2.953 | 2.952 | 2.912 |
+| Dolly test CE | 2.806 | 2.391 | 2.378 | 2.370 |
+
+- **Primary hypothesis not supported.** `response` beats `all` on IFEval
+  prompt-level strict in every seed on both GPUs (+1.08 on the 3090, +1.27
+  on the A100), but no McNemar test is significant (pooled p = 0.125 and
+  0.080), and the margin is not larger than the spread across seeds (the
+  proposal's criterion). Same-seed runs on two GPUs are not independent
+  evidence.
+- **Retention criterion met:** neither arm loses on the four benchmarks
+  (both slightly above the base); `val_l2` CE rises equally for both
+  (2.80 → 2.95), so `all` does not forget more.
+- **Ablation ≈ response > all** on IFEval: weak hint that the amount of
+  all-token supervision (or the shorter training) matters rather than which
+  tokens are supervised.
+- **All tuned models score below the base on IFEval.** The base writes up
+  to the 512-token cap and passes "include X" checks by chance (title,
+  postscript, keyword existence); tuned models answer in a few words and win
+  only on genuine constraints (no commas, forbidden words, end phrase).
+- **Stopping confound:** `response` ends its answer itself more often (381
+  vs 318 of 525 IFEval prompts on the 3090), as `docs/SFT.md` anticipated.
+- **Test split** (touched once, at the end) keeps the dev ordering
+  (ablation < all < response), differences ≈0.01.
+- **Hardware noise:** the same base checkpoint scores 20.76 (4070), 20.95
+  (A100), 20.19 (3090) on IFEval; same-seed models differ by up to ~1.9
+  points across GPUs. Each set is therefore compared only within its GPU.
+
+Open: which set is the main result was not declared before the results; the
+3090 set (the planned hardware) is reported as main here and the A100 set as
+a replica, both in full. Dolly test CE for the A100 set not computed.
+
+## 2026-12-15: Dolly test loss and oasst2 experiment, results (Daniele, RTX 3090)
+
+`TAG=3090 bash track_e/extra_runs.sh` at commit `612d880`: 6 oasst2 runs exit
+0, git clean, oasst2 data hashes match the frozen build; Dolly test CE for
+the base and all 9 final 3090 models. Evidence:
+[`evidence/extra_3090/`](evidence/extra_3090/).
+
+| response − all (3090, 3 seeds) | Dolly | oasst2 |
+|---|---|---|
+| IFEval prompt strict | +0.19, +1.71, +1.33 (mean +1.08) | −0.19, −0.19, +0.38 (mean 0.00) |
+| IFEval instruction strict | mean +1.87 (3/3 positive) | mean −1.25 (0/3 positive) |
+| Prompts passed only by one arm | 63 vs 46 | 48 vs 48 |
+
+The response−all gap disappears on oasst2, where user tokens are ~12% of the
+text: consistent with the proposed mechanism, but weak evidence (the Dolly
+gap itself is not significant, and oasst2 also differs in turns, answer
+length and size). oasst2 models: IFEval 8.5 both arms, prompt set 8.0 / 6.7,
+fewer self-stops (199 / 171), `val_l2` CE 2.89–2.90 (less drift than Dolly
+models), oasst2 test CE 1.816 both (base 2.098).
+
 ## Compute so far
 
 | Item | GPU seconds (RTX 4070) |
@@ -312,9 +391,10 @@ every final model.
 | oasst2 budget pilot, 2 runs × 3 epochs | 1,420 |
 | **Total** | **about 8,600 (about 2.4 GPU-hours)** |
 
-Not counted: script smoke tests (tiny budgets, outputs deleted), and the
-final runs on A100 and RTX 3090 (Daniele's machines; their wall times are in
-each run's `run_meta.json`).
+Final runs on Daniele's machines (training wall time only, from each
+`run_meta.json`; evaluation not included): A100 9 runs 6,274 s; RTX 3090 9
+runs 4,262 s; RTX 3090 oasst2 6 runs 1,583 s; about 3.4 GPU-hours. Not
+counted: script smoke tests (tiny budgets, outputs deleted).
 
 Measured wall time of each step; model loading and startup (a few seconds per
 process) not included.

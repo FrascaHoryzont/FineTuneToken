@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "generated_utc": "2026-12-14T20:17:43.217130+00:00",
+  "model": {
+    "checkpoint": "runs/oasst2_response_s1338_3090/sft_final.pt",
+    "checkpoint_sha256": "ce37933bd616f63727a519acf6b822332339475dfd8f436a40a3ae366f1b6401",
+    "step": 299,
+    "stage": "sft",
+    "sft": {
+      "stage": "sft",
+      "sft_format_version": 1,
+      "loss_mode": "response",
+      "loss_normalization": "token-level mean over supervised targets per optimizer update",
+      "base_checkpoint_sha256": "957249a427b31e4237063cdc70d789551da6971c3da106a27a8c623d043a7898",
+      "inherited_training_tokens": 49999872000,
+      "tokens_processed": 4074558,
+      "tokens_supervised": 3573462,
+      "steps": 299,
+      "planned_steps": 299,
+      "epochs_touched": 2,
+      "dev_loss": 1.9212595715152199,
+      "train_sha256": "cbfb6c4061942797b8df0cea53673c35a04545a6fb7b8bd4bd252a07c78c63bf",
+      "dev_sha256": "2a67fd5e0ccecbc078a29163646249c4a1e12bc8fef6a0a49a5b9549d776524c",
+      "seed": 1338
+    }
+  },
+  "decoding": {
+    "strategy": "greedy",
+    "temperature": 0.0,
+    "top_k": 0,
+    "top_p": 1.0,
+    "max_new_tokens": 512,
+    "stop_token_ids": [
+      32763,
+      32759
+    ],
+    "stop_tokens": [
+      "<|assistant_end|>",
+      "<|bos|>"
+    ],
+    "context_limit": 2048,
+    "seed": 1337,
+    "template": "sft.py (docs/SFT.md \u00a72)"
+  },
+  "prompts_file": "track_e/prompt_set/prompts.jsonl",
+  "prompts": 28,
+  "output_file": "runs/prompt_set/oasst2_response_s1338_3090/outputs.jsonl",
+  "batch_size": 16,
+  "device": "cuda",
+  "precision": "torch.bfloat16",
+  "torch_version": "2.8.0+cu128",
+  "seconds": 42.25473823596258,
+  "generated_tokens": 2319,
+  "stop_reasons": {
+    "stop_token": 25,
+    "length": 3,
+    "context_limit": 0
+  }
+}

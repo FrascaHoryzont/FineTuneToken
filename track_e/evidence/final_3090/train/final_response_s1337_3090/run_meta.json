@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "stage": "sft",
+  "args": {
+    "init_checkpoint": "baselines/50b/final_l3_mix.pt",
+    "expect_sha256": "957249a427b31e4237063cdc70d789551da6971c3da106a27a8c623d043a7898",
+    "train": "data/train.jsonl",
+    "dev": "data/dev.jsonl",
+    "tokenizer_dir": null,
+    "skip_over_length": false,
+    "loss_mode": "response",
+    "lr": 5e-05,
+    "weight_decay": 0.0,
+    "beta1": 0.9,
+    "beta2": 0.95,
+    "eps": 1e-08,
+    "warmup_ratio": 0.03,
+    "schedule": "cosine",
+    "min_lr_ratio": 0.0,
+    "grad_clip": 1.0,
+    "micro_batch_size": 4,
+    "grad_accum": 8,
+    "max_sft_tokens": 4496442,
+    "epochs": null,
+    "chunk_size": 2048,
+    "out_dir": "runs/final_response_s1337_3090",
+    "overwrite": false,
+    "device": "auto",
+    "dtype": "auto",
+    "seed": 1337,
+    "log_every": 10,
+    "eval_every": 50,
+    "save_every": 500
+  },
+  "command": "python train_sft.py --init-checkpoint baselines/50b/final_l3_mix.pt --expect-sha256 957249a427b31e4237063cdc70d789551da6971c3da106a27a8c623d043a7898 --train data/train.jsonl --dev data/dev.jsonl --out-dir runs/final_response_s1337_3090 --loss-mode response --lr 5e-5 --max-sft-tokens 4496442 --micro-batch-size 4 --grad-accum 8 --eval-every 50 --save-every 500 --device auto --seed 1337",
+  "git_commit": "06e3814035618e6790bf37629c5b6808a5795894",
+  "git_dirty": false,
+  "base_checkpoint": {
+    "path": "baselines/50b/final_l3_mix.pt",
+    "sha256": "957249a427b31e4237063cdc70d789551da6971c3da106a27a8c623d043a7898",
+    "bytes": 1407273863,
+    "manifest_entry": "50b/final_l3_mix.pt",
+    "manifest_verified": true
+  },
+  "inherited_training_tokens": 49999872000,
+  "data": {
+    "train": {
+      "path": "data/train.jsonl",
+      "sha256": "7ec4a07f1c72a56232f83734f989e61503827ae05402bfd7f84645bc17d0dd63",
+      "conversations": 13183,
+      "skipped_over_length": []
+    },
+    "dev": {
+      "path": "data/dev.jsonl",
+      "sha256": "52023742239a99e7d1385d94f5195fe9f933f2b9dcf2a004f4f74df7f56391b3",
+      "conversations": 732,
+      "skipped_over_length": []
+    },
+    "tokenizer_dir": "baselines/validation"
+  },
+  "tokens_processed": 4496442,
+  "tokens_supervised": 2157506,
+  "supervised_fraction": 0.4798251595372519,
+  "steps": 824,
+  "epochs_touched": 2,
+  "tokens_per_epoch": 2248221,
+  "budget_overshoot": 0,
+  "final_dev_loss": 2.2878386881390735,
+  "wall_seconds": 577.8160507762805,
+  "parameters": {
+    "trainable": 146496016
+  },
+  "environment": {
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 3090",
+    "precision": "torch.bfloat16",
+    "torch_version": "2.8.0+cu128",
+    "cuda_version": "12.8",
+    "cuda_device_capability": [
+      8,
+      6
+    ],
+    "peak_gpu_memory_bytes": 11310515200,
+    "python": "3.12.16",
+    "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.39"
+  },
+  "checkpoint": {
+    "path": "runs/final_response_s1337_3090/sft_final.pt",
+    "sha256": "e28c9ea7585efb843ccb1166673d2af8ad8883438a535425e22be9f2873e5fca"
+  }
+}

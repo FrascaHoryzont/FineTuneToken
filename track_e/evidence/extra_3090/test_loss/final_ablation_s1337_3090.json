@@ -1,0 +1,13 @@
+{
+ "checkpoint": "runs/final_ablation_s1337_3090/sft_final.pt",
+ "checkpoint_sha256": "c0c44cbe82bfc9dac52beb0ae5940a4acecef5175551952ec7dc95ca5fc48d76",
+ "dev_loss": 2.3707297860318883,
+ "dev_supervised_targets": 56324,
+ "micro_batch_size": 4,
+ "dtype": "torch.bfloat16",
+ "device": "cuda",
+ "seconds": 9.085414847999346,
+ "git_commit": "612d880a63a3cfa53fc786476b7cc934e68fb8c0",
+ "git_dirty": false,
+ "torch": "2.8.0+cu128"
+}

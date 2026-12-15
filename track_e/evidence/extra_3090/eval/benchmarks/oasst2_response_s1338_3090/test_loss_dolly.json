@@ -1,0 +1,13 @@
+{
+ "checkpoint": "runs/oasst2_response_s1338_3090/sft_final.pt",
+ "checkpoint_sha256": "ce37933bd616f63727a519acf6b822332339475dfd8f436a40a3ae366f1b6401",
+ "dev_loss": 2.5193538046739934,
+ "dev_supervised_targets": 56324,
+ "micro_batch_size": 4,
+ "dtype": "torch.bfloat16",
+ "device": "cuda",
+ "seconds": 9.080095045035705,
+ "git_commit": "612d880a63a3cfa53fc786476b7cc934e68fb8c0",
+ "git_dirty": false,
+ "torch": "2.8.0+cu128"
+}
